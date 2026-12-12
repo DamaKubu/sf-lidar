@@ -2,7 +2,7 @@
 
 Play the latest at https://damakubu.github.io/sf-lidar/game/ and the original at https://damakubu.github.io/sf-lidar/game/releases/v0.1.0/
 
-## Unreleased
+## v0.18.1
 - Fixed the crash body flying when you hit a truck: riding or jumping into a truck (or a van) no longer launches you up over its roof; you bounce off it, drop onto the road a couple of metres back and lie still in about a second and a half. Crashing while beside one starts the body at its nearest side, not 9 m back at its rear doors.
 
 ## v0.18.0
