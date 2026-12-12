@@ -154,12 +154,12 @@ function endAttempt() {   // the end of an attempt, cleared or crashed: the map 
   const next = run.kind === "level" && run.cleared && run.level + 1 < levelList(run.set).length ? run.level + 1 : -1;
   let go = "Retry", goTo = () => start(run.kind, run.kind === "level" ? [run.set, run.level] : practiceName);
   if (next >= 0) { go = "Next level"; goTo = () => start("level", [run.set, next]); }
-  else if (run.kind === "level" && run.cleared && nextLevel("rev8") < 0) { go = "Endless"; goTo = () => start("endless"); }
+  else if (run.kind === "level" && run.cleared && (run.free || nextLevel("rev8") < 0)) { go = "Endless"; goTo = () => start("endless"); }
   else if (run.kind === "level" && run.cleared) { go = "Menu"; goTo = showMenu; }   // the last Pacific Heights level: Endless still waits for the five Rev8 levels
   else if (run.kind === "endless" || run.kind === "daily") { go = "Ride again"; }
   $("card").innerHTML = `<h2>${titleFor()}</h2>
     <canvas class="strip" id="strip"></canvas>
-    <div class="legend">your line over the street · ! close pass · D door · ✓ held lane · ✕ crash</div>
+    <div class="legend">your line over the street · ! close pass · D door · ✓ held lane · ✕ crash${run.free ? " · H head clipped" : ""}</div>
     ${senseHtml(sense, stars, was)}
     <p class="roomline">${senseSentence(run)}</p>
     ${roomLine()}
@@ -307,7 +307,7 @@ $("ghostOn").onclick = () => setGhost(true); $("ghostOff").onclick = () => setGh
 paintSettings();
 
 function showMenu() {   // back to the start card, with a fresh street rolling behind it
-  clearFinale();
+  clearFinale(); freeRide = false;
   rand = Math.random; run = null; practiceName = null;
   ORDER = levelList("rev8"); clearFx(); reset(); mode = "menu";
   rider.visible = true; slow = 0;
@@ -334,6 +334,7 @@ function fillMenu() {   // Ride goes to the next level to clear; tiles for each 
   const other = menuSet === "rev8" ? "Pacific Heights levels (OS1-128)" : "Rev8 levels";
   addLink(modes, other, () => { menuSet = menuSet === "rev8" ? "ph" : "rev8"; fillMenu(); }, false);
   fillPractice($("practice"));
+  fillFree($("free"));
 }
 function addLink(el, text, onclick, disabled, why) {
   const b = document.createElement("button"); b.type = "button"; b.className = "alt"; b.textContent = text; b.onclick = onclick; b.disabled = disabled;

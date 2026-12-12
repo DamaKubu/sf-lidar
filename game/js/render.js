@@ -370,6 +370,7 @@ function updateCamera(dt) {
   fp.visible = false;
   if (camera.near !== FAR_NEAR) { camera.near = FAR_NEAR; camera.updateProjectionMatrix(); }
   if (P && !P.air && mode === "ride") { cam.roof += (y - cam.roof) * smooth(dt, 3); }   // riding a roof: up and back, so the roof sits low in the picture and the road shows ahead
+  if (P && freeOn()) { freeCamera(dt, s, x, y); return; }   // free ride: behind you along your heading
   if (camMode === "behind") {   // straight behind the bike, looking down the road; a little higher when something tall is just ahead
     cam.x += (x - cam.x) * smooth(dt, 10);
     cam.y += (3.5 + y * 0.6 + cam.roof * ROOF_LIFT + (tallAhead() ? 0.9 : 0) - cam.y) * smooth(dt, 4);
@@ -399,6 +400,7 @@ function povCamera(dt, s, x, y) {   // the rider's eyes: bob with the pedals, le
   if (shake > 0) { camera.position.x += (rand() - 0.5) * shake; camera.position.y += (rand() - 0.5) * shake; shake = Math.max(0, shake - dt * 2); }
   let toward = 0;
   if (P.t < 1) { toward = (laneX(P.lane, s + 12) - x) * POV_LOOK_LANE; }
+  if (freeOn()) { toward = freeLook(); }
   const up = P.air ? Math.max(-1, Math.min(1.5, P.vy * POV_LOOK_UP)) : 0;
   P.lookX += (toward - P.lookX) * smooth(dt, 8);
   camera.lookAt(x + P.lookX, y + POV_HEIGHT - 2.2 + up, -(s + 12));
@@ -413,7 +415,7 @@ function povCamera(dt, s, x, y) {   // the rider's eyes: bob with the pedals, le
 function poseFirstPerson(x, y, s) {   // the first-person bike follows the body (not the bobbing head); the slung arm comes off the bar
   const u = fp.userData;
   fp.visible = true;
-  fp.position.set(x, y + P.yOff + POV_HEIGHT, -(s - POV_BACK)); fp.rotation.set(P.pitch, 0, P.lean);
+  fp.position.set(x, y + P.yOff + POV_HEIGHT, -(s - POV_BACK)); fp.rotation.set(P.pitch, P.yaw, P.lean);
   u.wheel.rotation.x = -P.s / (BIKE.r * 0.85);
   u.hands[1].visible = !hurt("arm");
   let near = null, pressure = 0;

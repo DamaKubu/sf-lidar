@@ -98,6 +98,7 @@ view wobbles), and resets the street-sense multiplier. The next one, a head-on i
 - **Ghost:** on (default) or off. On levels, the daily street and practice, a faint rider shows your best go on the
   same street.
 - **Music:** on or off.
+- **Tilt steer:** off (default) or on: in a free ride, tilt the phone to steer (it zeroes on how you hold it as the ride starts).
 - **Play log:** on (default) or off. Records your runs in this browser only (frame times, inputs and what they did, jumps, events, crashes, dot loads, errors; the last few runs, 200 KB at most). **Copy log** copies a summary line and the log (if the phone won't allow it, the text shows to copy by hand); **Clear** empties it. `python3 tools/read_log.py log.txt` prints a report from a copied log.
 
 ## Practice
@@ -105,9 +106,38 @@ view wobbles), and resets the street-sense multiplier. The next one, a head-on i
 The start card has a Practice row that drops you straight into one situation: Car surf, Roof hops, Doors, Kerb hop.
 Practice runs use the Rev8 blocks, starting on Jackson St, and their scores don't count.
 
+## Version B · Free ride
+
+A separate mode on the start card (its own row, the five Rev8 levels and Endless, all open, with records kept apart from
+the main game). No lanes to snap to: the bike goes where you steer it, across your whole side of the street from just
+over the centre line, through the door zone and up the kerb onto the sidewalk (no further than the building side).
+
+| | Keyboard | Phone |
+|---|---|---|
+| Steer | ← → (or A D), held | drag left / right anywhere on the lower half (relative to where the finger went down), or tilt (Settings → Tilt steer) |
+| Pedal | ↑ or W, held | by itself |
+| Brake | ↓ or S, held | hold BRAKE (bottom left) |
+| Jump | Space | JUMP (bottom right) or swipe up |
+
+- **The bike:** 0–32 km/h (0–9 m/s), pedalling up to speed and rolling down slowly without it. The bars set a lean, the
+  lean turns the bike, and the turn is wider the faster you go (a turning radius of about 9 m at full speed, 3 m at 20 km/h); let go
+  and it straightens along the street. The rider and the bike lean into the turn, and the camera swings round behind
+  your heading. The jump is the same arc as the main game: car roofs, roof hops, trucks from a roof and car surfing all work.
+- **The street is bands, not lanes:** the door zone is any part of you within 1 m of the parked cars, then the middle,
+  then the centre line. Cars from behind, the doors that open while you ride the door zone, room to pass and the
+  debrief (time in the door zone, street sense, the map) all read where you actually are. The kerb takes a little hop up
+  or down wherever you cross it; a scanned parked car is in the way (brush its side and you slide along it, ride into its
+  back and it's a crash) unless you're over its bonnet in a jump.
+- **People:** riding into someone is a crash, as in the main game. You may jump a person only if you clear them, head
+  and all (10 cm over it); if your wheel comes through their head height (from 35 cm below the top of a 1.75 m person) you clip it: they
+  stagger, rub it and shout, you lose street-sense points (an H on the debrief map) and take a light crash. Clearing
+  someone cleanly earns nothing, and the main game's CLOSE CALL bonus for passing close to people is off here.
+
 Test hooks (add to the URL): `#bot` (the game plays itself and logs), `#lanes`, `#surf`, `#roof`, `#side`, `#keys`,
 `#rag60card`, `#finale` (straight to the finale), `#crashcount` (crash, replay, Retry and Next level in each camera: one bike in view
-at every step). `classic.html` is the earlier, slower game mode.
+at every step), `#free` (free ride: turning radius at two speeds, brake, pedal, jump, the kerb, the door zone, roof hops and a
+car surf), `#freehead` (a person walked into, cleared, then clipped; stops on the clipped head), `#freeturn` (`#free`, then stops
+mid-turn). `classic.html` is the earlier, slower game mode.
 
 ## Files
 
@@ -125,6 +155,7 @@ at every step). `classic.html` is the earlier, slower game mode.
 | `js/ui.js` | status panel, messages, debrief card, settings, menu |
 | `js/finale.js` | the finale after level 5: fly-over of the five streets, captions, closing card |
 | `js/tutorial.js` | level 1's scripted beats and second goes, the one-time hints and Replay tutorial |
+| `js/freeride.js` | Version B · Free ride: steering, pedalling, braking and leaning, its camera, touch and tilt input, people's heads, its start-card row and records, `#free` hooks |
 | `js/main.js` | input, starting a ride, practice set-ups, frame loop, boot, test hooks |
 | `classic.html` | classic mode |
 | `tools/read_log.py` | prints a readable report from a copied play log |

@@ -4,8 +4,13 @@
 // ---------------------------------------------------------------- the run
 function update(dt) {
   runT += dt;
-  P.v = (9 + 16 * ramp(100)) * (hurt("leg") ? 0.92 : 1);   // 32 km/h at the start, ~58 after a minute, ~73 after two, never over 90; a cast slows you a little
-  P.s += P.v * dt; P.dist += P.v * dt;
+  if (run.free) {
+    if (freeMove(dt)) { return; }
+  }
+  else {
+    P.v = (9 + 16 * ramp(100)) * (hurt("leg") ? 0.92 : 1);   // 32 km/h at the start, ~58 after a minute, ~73 after two, never over 90; a cast slows you a little
+    P.s += P.v * dt; P.dist += P.v * dt;
+  }
   while (segs[segs.length - 1].S < P.s + 260) addSeg();
   while (segs.length > 2 && segs[0].S + segs[0].len < P.s - BEHIND_KEEP) {
     const q = segs.shift();
@@ -18,10 +23,13 @@ function update(dt) {
   if (P.s >= run.endS) { levelCleared(); return; }
   tutorialTick(dt);
   // lane change: a quick ease-out from wherever you were; on a car's roof you sit where the car is
-  P.t = Math.min(1, P.t + dt / (LANE_TIME * (hurt("arm") ? 1.5 : 1)));   // one-handed, lane changes are slower
-  const ease = 1 - Math.pow(1 - P.t, 3), prevX = P.x;
-  P.surfX += ((P.onCar ? SURF_X : 0) - P.surfX) * smooth(dt, 10);
-  P.x = laneX(P.lane, P.s) + P.ox * (1 - ease) + P.surfX;
+  const prevX = P.x;
+  if (!run.free) {
+    P.t = Math.min(1, P.t + dt / (LANE_TIME * (hurt("arm") ? 1.5 : 1)));   // one-handed, lane changes are slower
+    const ease = 1 - Math.pow(1 - P.t, 3);
+    P.surfX += ((P.onCar ? SURF_X : 0) - P.surfX) * smooth(dt, 10);
+    P.x = laneX(P.lane, P.s) + P.ox * (1 - ease) + P.surfX;
+  }
   // jump (buffered, with coyote time) and drop
   if (input.jump) { P.jumpBuf = JUMP_BUFFER; }
   if (input.drop && P.air) { P.vy = Math.min(P.vy, DROP_V); }
@@ -46,7 +54,7 @@ function update(dt) {
     if (o.mesh.userData.haz) { const on = Math.floor(runT * 3) % 2 === 0; o.mesh.userData.haz.forEach((l) => (l.visible = on)); }
     if (o.kind === "person" && !o.passed && P.s - 1.2 > o.s + o.len) {   // squeezed past someone: a small bonus
       o.passed = true;
-      if (Math.abs(P.x - ox) < CLOSE_CALL && !P.dead) { P.coins += 2; popText("CLOSE CALL  +2"); sfx("coin"); }
+      if (Math.abs(P.x - ox) < CLOSE_CALL && !P.dead && !run.free) { P.coins += 2; popText("CLOSE CALL  +2"); sfx("coin"); }
     }
     const overS = P.s > o.s && P.s - 1.2 < o.s + o.len, overX = Math.abs(P.x - ox) < hitWidth(o);
     if (!overS || !overX) continue;
@@ -58,13 +66,15 @@ function update(dt) {
       if (o.h > support) { support = o.h; supportBy = o; }
       continue;
     }
+    if (o.kind === "person" && run.free && freeOverPerson(o)) { continue; }   // free ride: clear their head, or clip it
     if (P.y < o.h - 0.15) {
       if (SMASH.has(o.kind)) { smash(o); continue; }
       if (o.ghosted) { continue; }   // you were already inside it while seeing stars: let you out the other side
       // already alongside it while switching lanes: you came in from the side, so you bounce back instead of crashing
       const fromSide = P.s - o.s > 0.5;
-      if (fromSide && (P.bumpT > 0 || P.t < 1)) {
-        if (P.bumpT <= 0) { bounceBack(); }
+      if (fromSide && (P.bumpT > 0 || P.t < 1 || run.free)) {
+        if (run.free) { freeSideBump(ox, hitWidth(o) - BIKE_HALF); }
+        else if (P.bumpT <= 0) { bounceBack(); }
         continue;
       }
       if (P.hurtT > 0) { o.ghosted = true; continue; }   // still seeing stars: you ghost through
@@ -146,8 +156,9 @@ function update(dt) {
     if (underYou && P.hurtT > 0) { c.ghosted = true; }
     if (underYou && c !== P.onCar && !c.shrug && !c.close && !c.ghosted && P.hurtT <= 0) {
       const fromSide = c.s - (P.s - 1.2) > 1.5;   // it was already beside you when you swerved into it
-      if (fromSide && (P.bumpT > 0 || P.t < 1)) {
-        if (P.bumpT <= 0) { bounceBack(); }
+      if (fromSide && (P.bumpT > 0 || P.t < 1 || run.free)) {
+        if (run.free) { freeSideBump(c.x, 1.2 - BIKE_HALF); }
+        else if (P.bumpT <= 0) { bounceBack(); }
         continue;
       }
       return crash({ kind: "passer", lane: c.lane, s: c.s - 4.5, len: 4.5 });
@@ -288,13 +299,14 @@ function hopOff(c) {   // the ride is over: a little hop off the back, and the d
 }
 function poseRider(dt, prevX) {
   const vx = (P.x - prevX) / Math.max(dt, 1e-4);
-  P.lean += (Math.max(-0.3, Math.min(0.3, -vx * 0.04)) - P.lean) * smooth(dt, 14);
+  if (run.free) { freeLean(); }
+  else { P.lean += (Math.max(-0.3, Math.min(0.3, -vx * 0.04)) - P.lean) * smooth(dt, 14); }
   P.pitch += ((P.air ? Math.max(-0.25, Math.min(0.22, P.vy * 0.025)) : 0) - P.pitch) * smooth(dt, 10);
   P.yOff *= Math.exp(-dt * 14);
   P.sqT += dt;
   const sq = P.sqA * Math.exp(-P.sqT * 8) * Math.cos(P.sqT * 22);   // squash on landing, stretch on take-off, a little wobble
   rider.position.set(P.x, P.y + P.yOff, -(P.s - 0.75));
-  rider.rotation.set(P.pitch, 0, P.lean);
+  rider.rotation.set(P.pitch, P.yaw, P.lean);
   rider.scale.set(0.85 * (1 + sq * 0.15), 0.85 * (1 - sq * 0.3), 0.85 * (1 + sq * 0.15));
   const u = rider.userData, spin = P.s / (BIKE.r * 0.85);
   for (const w of u.wheels) { w.rotation.x = -spin; }

@@ -2,6 +2,9 @@
 
 Play the latest at https://damakubu.github.io/sf-lidar/game/ and the original at https://damakubu.github.io/sf-lidar/game/releases/v0.1.0/
 
+## Unreleased
+- Version B · Free ride, a separate mode on the start card: no lanes, you steer the bike anywhere on your side of the street and up the kerb, pedal (↑) and brake (↓) between 0 and 32 km/h, and lean into turns that are wider the faster you go, with the camera following your heading; on a phone, drag on the lower half to steer, the bike pedals by itself, BRAKE and JUMP buttons, swipe up to jump, tilt steering in Settings. Jumps, roofs, car surfing, doors, cars from behind and room to pass work as before, with the door zone a 1 m band; jumping a person only counts if you clear their head, and clipping it costs street sense and a light crash. The five Rev8 levels and Endless, all open, with their own records.
+
 ## v0.18.0
 - Snappier jump: the top comes at 0.37 s instead of 0.53 s, a shorter hang there and a faster fall, 0.67 s in the air instead of 0.94 s; the same 2.15 m peak, so car roofs, roof hops, car to truck, kerb hops and head-on hops are all still in reach. Swipes act from 20 px instead of 28, and a second finger no longer sets off a jump.
 - Fixed a second bike and rider after a crash: the first-person bike stayed in view through the tumble, replay and debrief, and on Retry the ghost of the go you just crashed sat on your own bike (it now fades out when it is within a few metres of you).
