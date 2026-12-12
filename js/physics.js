@@ -349,6 +349,7 @@ const RAG_HINGES = [["lHip", "lKn", "lFt", 1, 0.45], ["rHip", "rKn", "rFt", 1, 0
 // cones: [joint, child, side (+1 left, -1 right), most it may swing behind the body, how far across the body]
 const RAG_CONES = [["lHip", "lKn", 1, 0.45, 0.25], ["rHip", "rKn", -1, 0.45, 0.25], ["lSh", "lEl", 1, 0.9, 0.35], ["rSh", "rEl", -1, 0.9, 0.35]];
 const RAG_G = 14, RAG_STEP = 1 / 120, RAG_PASSES = 6, RAG_AIR_DAMP = 0.998, RAG_FRICTION = 0.7, RAG_BOUNCE = 0.15, RAG_NECK = 0.85, RAG_LIMIT = 0.6;
+const RAG_CLEAR = 0.4;   // how far behind a vehicle's box the body starts if the crash put it inside
 const RAG_TONE = [0.05, 0.012], RAG_TONE_FADE = 1.5;   // pull towards the relaxed pose per step: bracing at first, then limp
 const RAG_SOLID = new Set(["car", "slow", "van", "truck", "bin", "barrier"]);
 // what you see: [from, to, thickness, colour]; the torso is drawn as one block
@@ -356,6 +357,10 @@ const RAG_LIMBS = [["lSh", "lEl", 0.11, 0x3fa9f5], ["lEl", "lHa", 0.09, 0x3fa9f5
   ["lHip", "lKn", 0.14, 0x1d2533], ["lKn", "lFt", 0.11, 0x1d2533], ["rHip", "rKn", 0.14, 0x1d2533], ["rKn", "rFt", 0.11, 0x1d2533], ["neck", "head", 0.07, 0xd9a77f]];
 const _gs = new THREE.Vector3(), _gu = new THREE.Vector3(), _gf = new THREE.Vector3(), _ga = new THREE.Vector3(), _gb = new THREE.Vector3(), _gm = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
 function makeRagdoll(at, vel) {
+  const boxes = ragBoxes(at);
+  for (const B of boxes) {   // ridden into the back of a van or truck (its open doors reach out behind it): the body starts just behind it, not inside
+    if (at.x > B.min.x - RAG_CLEAR && at.x < B.max.x + RAG_CLEAR && at.y < B.max.y && at.z > B.min.z - RAG_CLEAR && at.z < B.max.z + RAG_CLEAR) { at.z = B.max.z + RAG_CLEAR; }
+  }
   const pts = {};
   for (const [k, p] of Object.entries(RAG_PTS)) {
     const x = at.x + p[0], y = at.y + p[1] * 0.95, z = at.z + p[2];
@@ -382,7 +387,7 @@ function makeRagdoll(at, vel) {
   scene.add(head);
   const pack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.4, 0.18), mat(0xffd23f)); scene.add(pack);
   addRagInjuries(bones, head);
-  return { pts, list: Object.values(pts), sticks, lens, torsoLocal, bones, torso, head, pack, boxes: ragBoxes(at), t: 0, broken: false, hits: 0, acc: 0,
+  return { pts, list: Object.values(pts), sticks, lens, torsoLocal, bones, torso, head, pack, boxes, t: 0, broken: false, hits: 0, acc: 0,
     st: { maxH: 0, air: 0, rot: 0, ang: null, bounces: 0, down: false, slide: 0, x0: at.x, z0: at.z, landed: false } };
 }
 function addRagInjuries(bones, head) {   // the sling, the cast and the bandage stay on
@@ -476,10 +481,10 @@ function ragCollide(r, p, h) {   // the street and the boxes: pushed out, then s
     let best = 0;
     for (let i = 1; i < 5; i++) { if (pen[i] < pen[best]) { best = i; } }
     if (best === 0) { floor = Math.max(floor, B.max.y + p.r); onTop = true; }
-    if (best === 1) { p.x = B.min.x - p.r; }
-    if (best === 2) { p.x = B.max.x + p.r; }
-    if (best === 3) { p.z = B.min.z - p.r; }
-    if (best === 4) { p.z = B.max.z + p.r; }
+    if (best === 1) { ragWall(p, "x", "px", B.min.x - p.r, -1); }
+    if (best === 2) { ragWall(p, "x", "px", B.max.x + p.r, 1); }
+    if (best === 3) { ragWall(p, "z", "pz", B.min.z - p.r, -1); }
+    if (best === 4) { ragWall(p, "z", "pz", B.max.z + p.r, 1); }
   }
   if (p.y >= floor) { return; }
   const vy = p.y - p.py;
@@ -488,6 +493,12 @@ function ragCollide(r, p, h) {   // the street and the boxes: pushed out, then s
   const vx = p.x - p.px, vz = p.z - p.pz, v = Math.hypot(vx, vz), slow = RAG_FRICTION * RAG_G * h * h / RAG_PASSES;
   const keep = v > slow ? (v - slow) / v : 0;
   p.px = p.x - vx * keep; p.pz = p.z - vz * keep;
+}
+function ragWall(p, axis, prev, at, out) {   // pushed out of a side of a box: moved without gaining speed, and a little bounce off it if it was going in
+  const v = p[axis] - p[prev];
+  p[axis] = at;
+  p[prev] = at - v;
+  if (v * out < 0) { p[prev] = at + v * RAG_BOUNCE; }
 }
 function drawRagdoll(r) {
   for (const b of r.bones) { placeBetween(b.m, r.pts[b.a], r.pts[b.b]); }
