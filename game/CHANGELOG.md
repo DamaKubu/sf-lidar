@@ -2,6 +2,9 @@
 
 Play the latest at https://damakubu.github.io/sf-lidar/game/ and the original at https://damakubu.github.io/sf-lidar/game/releases/v0.1.0/
 
+## v0.19.0
+- Version B · Free ride, a separate mode on the start card: no lanes, you steer the bike anywhere on your side of the street and up the kerb, pedal (↑) and brake (↓) between 0 and 32 km/h, and lean into turns that are wider the faster you go, with the camera following your heading; on a phone, drag on the lower half to steer, the bike pedals by itself, BRAKE and JUMP buttons, swipe up to jump, tilt steering in Settings. Jumps, roofs, car surfing, doors, cars from behind and room to pass work as before, with the door zone a 1 m band; jumping a person only counts if you clear their head, and clipping it costs street sense and a light crash. The five Rev8 levels and Endless, all open, with their own records.
+
 ## v0.18.1
 - Fixed the crash body flying when you hit a truck: riding or jumping into a truck (or a van) no longer launches you up over its roof; you bounce off it, drop onto the road a couple of metres back and lie still in about a second and a half. Crashing while beside one starts the body at its nearest side, not 9 m back at its rear doors.
 

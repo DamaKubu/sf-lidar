@@ -26,7 +26,7 @@ let tutSeen = store.get(TUT_KEY, {});
 function startTutorial() {   // from start(): level 1 gets the beats; every level can show the two one-time callouts
   hideHint();
   tut = { on: false, beats: [], pending: null, pendingT: 0, calloutT: 0 };
-  if (!run || run.kind !== "level" || run.set !== "rev8" || run.level !== 0) { return; }
+  if (!run || run.free || run.kind !== "level" || run.set !== "rev8" || run.level !== 0) { return; }
   tut.on = true;
   for (const spec of TUT_BEATS) {
     tut.beats.push({ spec, staged: false, objs: [], coins: [], target: null, tries: 0, props: [], acted: false, wasIn: false, onRoof: false, done: false, failed: false, coinsAt: null, runTAt: 0, shown: false });
@@ -52,7 +52,7 @@ function tutorialCatch(o) {   // from crash() and smash(): a first miss on a bea
   return true;
 }
 function replayTutorial() {   // Settings: forget the hints and ride level 1 again
-  tutSeen = {}; store.set(TUT_KEY, tutSeen);
+  tutSeen = {}; store.set(TUT_KEY, tutSeen); freeRide = false;
   closeSettings();
   if (META) { start("level", ["rev8", 0]); }
 }

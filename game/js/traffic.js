@@ -3,6 +3,7 @@
 
 // ---------------------------------------------------------------- patterns: one row every gap metres; never all three lanes shut
 const BLOCKING = new Set(["van", "truck"]);
+const PLAN_V = 4;   // place things as if you ride at least this fast (a free ride can stand still)
 function weighted(list) { let t = 0; for (const [, w] of list) t += w; let r = rand() * t; for (const [k, w] of list) { r -= w; if (r <= 0) return k; } return list[0][0]; }
 function spawnRow(s) {
   const easy = Math.max(0, 1 - runT / 40);   // the first 40 s are gentler
@@ -80,6 +81,7 @@ function updatePerson(o, dt) {
   if (u.dog) { u.dog.position.y = walking ? Math.abs(Math.sin(o.t * 12)) * 0.05 : 0; }
   u.legL.rotation.x = swing; u.legR.rotation.x = -swing;
   if (!u.carrying) { u.armL.rotation.x = -swing * 0.8; u.armR.rotation.x = swing * 0.8; }
+  if (o.react > 0) { freeReact(o, dt); }   // free ride: a clipped head, rubbed
 }
 function addWalker(s, g, side) {   // a pedestrian on the right (1) or left (-1) sidewalk; some walk a dog or push a pram, some stop at a shop front
   const vs = (rand() < 0.55 ? -1 : 1) * (1.0 + rand() * 0.4), r = rand();
@@ -103,7 +105,7 @@ function objX(o) {   // where an obstacle is across the road
 }
 function place(kind, lane, s, hinge, opts) {
   opts = opts || {};
-  const v = P.v, tMeet = Math.max(0.5, (s - P.s) / v);
+  const v = Math.max(P.v, PLAN_V), tMeet = Math.max(0.5, (s - P.s) / v);
   if (kind === "empty") return;
   if (kind === "coins") { for (let k = 0; k < 6; k++) addCoin(lane, s + k * 2.2, 0.9); return; }
   if (kind === "door") {
@@ -115,19 +117,19 @@ function place(kind, lane, s, hinge, opts) {
   }
   if (kind === "truck" && lane === P.lane && s - P.s < 90 && rand() < 0.5) { kind = "car"; }   // fewer tall trucks right in front of you
   if (kind === "truck") {   // a parked delivery truck: 3.4 m tall, too big to jump from the street: change lanes, or come in from a car roof
-    const tm = Math.max(0.5, (s - P.s) / P.v);
+    const tm = Math.max(0.5, (s - P.s) / v);
     if (objs.some((o) => o.lane === lane && o.len > 3 && o.s + (o.speed || 0) * tm < s + 9 && o.s + (o.speed || 0) * tm + o.len > s - 9)) { for (let k = 0; k < 6; k++) addCoin(lane, s + k * 2.2, 0.9); return; }
     const len = 9, mesh = truckMesh(); scene.add(mesh);
     objs.push({ kind, lane, s: s - len / 2, len, h: 3.4, mesh, speed: 0, platform: true });   // only reachable from a car roof
     return;
   }
   if (kind === "car" || kind === "slow" || kind === "van" || kind === "oncoming") {
-    const tm = Math.max(0.5, (s - P.s) / P.v);
+    const tm = Math.max(0.5, (s - P.s) / v);
     if (objs.some((o) => o.lane === lane && o.len > 3 && o.s + (o.speed || 0) * tm < s + 7 && o.s + (o.speed || 0) * tm + o.len > s - 7)) { for (let k = 0; k < 6; k++) addCoin(lane, s + k * 2.2, 0.9); return; }
     const van = kind === "van", type = van ? "van" : pick(kind === "oncoming" ? LOW_CAR_KINDS : CAR_KINDS), colour = pick(CAR_COLOURS);
     const len = CAR_TYPES[type].L, h = CAR_TYPES[type].H, mesh = makeVehicle(type, colour);
     // slow traffic brakes, creeps and pulls away again: its speed swings around base; you meet it about where you'd expect
-    const base = kind === "slow" ? Math.min(SPEED_LIMIT, P.v * (SLOW_SHARE[0] + rand() * (SLOW_SHARE[1] - SLOW_SHARE[0]))) : 0, phase = rand() * 6.28;
+    const base = kind === "slow" ? Math.min(SPEED_LIMIT, v * (SLOW_SHARE[0] + rand() * (SLOW_SHARE[1] - SLOW_SHARE[0]))) : 0, phase = rand() * 6.28;
     let speed = 0;
     if (kind === "slow") { speed = base * 0.8; }
     if (kind === "oncoming") { speed = -(8 + rand() * 4); }

@@ -285,7 +285,8 @@ function blockAt(s) {   // the block you are riding into: it counts from a few m
 
 function saveRecord(score, sense, stars) {   // per level (and endless, and each day's daily): best score, best street sense, most stars; returns what was there before
   if (run.kind === "practice") { return null; }
-  const recs = store.get("dash-records", {});
+  const book = run.free ? FREE_RECORDS : "dash-records";   // free rides keep their own
+  const recs = store.get(book, {});
   let key = run.kind;
   if (run.kind === "level") { key = levelKey(run.set, run.level); }
   if (run.kind === "daily") { key = "daily:" + today(); }
@@ -295,7 +296,7 @@ function saveRecord(score, sense, stars) {   // per level (and endless, and each
     if (was.sense !== null && (sense === null || was.sense > sense)) { now.sense = was.sense; }
   }
   recs[key] = now;
-  store.set("dash-records", recs);
+  store.set(book, recs);
   if (run.kind === "daily") { saveDay(); }
   return was;
 }

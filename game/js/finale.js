@@ -70,7 +70,7 @@ function clearFinale() {   // back to the ride or the menu: the street as it was
   $("finale").hidden = true; $("card").classList.remove("finale-card");
   applyLook();
 }
-function finaleDue() { return run.kind === "level" && run.set === "rev8" && run.cleared && run.level === levelList("rev8").length - 1; }
+function finaleDue() { return !run.free && run.kind === "level" && run.set === "rev8" && run.cleared && run.level === levelList("rev8").length - 1; }
 function finaleBlocks() {   // dots to fetch: the block under the camera first, then the ones it flies on to
   const here = blockAt(finaleFocus()), want = [];
   for (let k = segs.length - 1; k >= 0; k--) {

@@ -37,6 +37,7 @@ addEventListener("keydown", (e) => {
   // off the bike, any key moves on (except the settings keys and modifiers); held keys don't skip by accident
   const anyKey = !e.repeat && $("settings").hidden && !e.ctrlKey && !e.metaKey && !e.altKey && !NOT_ANY_KEY.includes(e.code) && !(e.target.closest && e.target.closest("button"));
   if (mode !== "ride" && mode !== "paused" && anyKey && moveOn()) { e.preventDefault(); return; }
+  if (freeKey(e)) { return; }   // free ride: steer, pedal, brake, jump
   if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { moveLane(+1); } }   // lanes count right-to-left; a held key moves one lane, not to the kerb
   if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { moveLane(-1); } }
   if (["ArrowUp", "KeyW", "Space"].includes(e.code)) { e.preventDefault(); if (mode === "ride" && !e.repeat) { input.jump = 1; } }
@@ -50,7 +51,7 @@ let touch = null;   // the finger that went down last; another finger lifting or
 addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button, a, .settings")) return; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false }; });
 addEventListener("pointercancel", (e) => { if (touch && touch.id === e.pointerId) { touch = null; } });
 addEventListener("pointermove", (e) => {
-  if (!touch || touch.id !== e.pointerId || mode !== "ride") return;
+  if (!touch || touch.id !== e.pointerId || mode !== "ride" || freeOn()) return;
   const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
   if (touch.done) return;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
@@ -62,7 +63,10 @@ addEventListener("pointerup", (e) => {
   const tap = touch && !touch.done;
   touch = null;
   if (!tap || (e.target.closest && e.target.closest("a, button, .settings"))) { return; }
-  if (mode === "ride") { input.jump = 1; return; }
+  if (mode === "ride") {
+    if (!freeOn()) { input.jump = 1; }
+    return;
+  }
   moveOn();
 });
 function moveOn() {   // a key or tap off the bike: start, skip the tumble or the replay, ride on, ride again; true if it did something
@@ -82,12 +86,13 @@ function start(kind, arg) {   // kind: "level" (arg: [set, index]), "endless", "
   const k = kind || "endless";
   clearFinale();
   practiceName = k === "practice" ? arg : null;
-  run = { kind: k, set: k === "level" ? arg[0] : "rev8", level: k === "level" ? arg[1] : -1, seedKey: seedKeyFor(k, arg), endS: Infinity, cleared: false,
+  run = { kind: k, free: freeRide, set: k === "level" ? arg[0] : "rev8", level: k === "level" ? arg[1] : -1, seedKey: freeSeedKey(seedKeyFor(k, arg)), endS: Infinity, cleared: false,
     t: 0, nextSample: 0, samples: [], events: [], time: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], ghost: null };
   rand = Math.random;
   if (run.seedKey) { seedRandom(hashSeed(run.seedKey)); run.ghost = store.get("dash-ghost:" + run.seedKey, null); }
   ORDER = rideOrder(run);
   audio(); clearFx(); reset(); clearPop(); mode = "ride";
+  if (run.free) { freeStart(); }
   if (k === "level") { run.endS = segs[0].S + segs[0].len; }
   if (practiceName) { stage(practiceName); }
   playLog.runStart();
@@ -299,6 +304,7 @@ function frame(now) {
     startFinale(); console.log("BOT finale share " + finale.share.join("/") + " of " + finale.share.metres + " m, length " + finaleLength() + " s");
   }
   if (location.hash === "#truckhits") { truckHits(); }
+  if (location.hash.startsWith("#free")) { freeTest(location.hash); }
   if (location.hash.startsWith("#bot")) runBot(parseInt(location.hash.slice(4)) || 2400);
 })();
 

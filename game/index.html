@@ -129,6 +129,11 @@ h2 { margin: 0; font-size: 32px; }
 .practice span { text-transform: uppercase; letter-spacing: 0.08em; margin-right: 2px; }
 .practice button { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; font: 600 12px var(--mono); }
 .practice button:hover { border-color: var(--hot); }
+.freepad button { position: fixed; z-index: 4; bottom: calc(var(--bottom) + 168px); width: 70px; height: 70px; border-radius: 50%; background: var(--glass); color: var(--ink); border: 1px solid var(--line);
+  font: 700 12px var(--mono); touch-action: none; user-select: none; -webkit-user-select: none; }
+.freepad .brake { left: var(--left); }
+.freepad .jump { right: var(--right); }
+.freepad button.on { background: var(--hot); color: #1a0b03; }
 .credit { font: 10px var(--mono); color: var(--dim); opacity: 0.8; line-height: 1.5; }
 .credit a, .card .roomline a { color: var(--dim); }
 .card .roomline { font: 500 13px var(--mono); color: var(--ink); line-height: 1.45; }
@@ -184,6 +189,7 @@ h2 { margin: 0; font-size: 32px; }
   <div class="row"><span>Play log <small id="logSize"></small></span><div class="seg"><button type="button" id="logOn">On</button><button type="button" id="logOff">Off</button></div></div>
   <div class="row"><small>stays on this device</small><div class="seg"><button type="button" id="logCopy">Copy log</button><button type="button" id="logClear">Clear</button></div></div>
   <textarea class="logtext" id="logText" hidden></textarea>
+  <div class="row"><span>Tilt steer <small>(free ride)</small></span><div class="seg"><button type="button" id="tiltOn">On</button><button type="button" id="tiltOff">Off</button></div></div>
   <div class="row"><span>Tutorial</span><button type="button" class="alt" id="replayTutorial">Replay tutorial</button></div>
   <button type="button" class="close" id="closeSettings">Done</button>
 </div>
@@ -194,6 +200,7 @@ h2 { margin: 0; font-size: 32px; }
   <div class="meter"><u id="roomBar"></u><i id="roomNeed"></i></div>
   <div class="line" id="statusExtra"><span class="car" id="warn"><span id="warnText"></span><u id="pressureBar"></u></span><span class="sense" id="sense"></span></div>
 </div>
+<div class="freepad" id="freePad" hidden><button type="button" class="brake" id="freeBrake">BRAKE</button><button type="button" class="jump" id="freeJump">JUMP</button></div>
 <div class="event" id="event" hidden><span id="eventText"></span><i id="eventMeter"><u id="eventBar"></u></i></div>
 <div class="where" id="where" aria-live="polite"><small id="whereN"></small><b id="whereStreet"></b><span id="whereRoom"></span></div>
 <div class="note" id="note"><b id="noteName"></b> · <span id="noteWhat"></span></div>
@@ -212,6 +219,7 @@ h2 { margin: 0; font-size: 32px; }
     <div class="levels" id="levels"></div>
     <div class="modes" id="modes"></div>
     <div class="practice" id="practice"></div>
+    <div class="practice" id="free"></div>
     <div class="credit">Streets: Ouster OS1 Max (Rev8) public sample data, CC BY-NC-SA (Pacific Heights levels: Ouster OS1-128 sample drive). Traffic, doors and obstacles are made up. Progress stays on this device.<br><a href="classic.html">Classic mode</a></div>
   </div>
 </div>
@@ -227,4 +235,5 @@ h2 { margin: 0; font-size: 32px; }
 <script src="js/ui.js"></script>
 <script src="js/finale.js"></script>
 <script src="js/tutorial.js"></script>
+<script src="js/freeride.js"></script>
 <script src="js/main.js"></script>
