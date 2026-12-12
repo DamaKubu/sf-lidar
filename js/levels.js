@@ -350,7 +350,8 @@ function starsHtml(n) {
 }
 
 // ---------------------------------------------------------------- the ghost: a faint rider where your best go on this seed was at this moment
-const GHOST_MAT = new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 0.28, depthWrite: false });
+const GHOST_OPACITY = 0.28, GHOST_HIDE = 1.5, GHOST_FULL = 4;   // the ghost fades out as it comes within these metres of you, so it never sits on your own bike as a double
+const GHOST_MAT = new THREE.MeshBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: GHOST_OPACITY, depthWrite: false });
 const ghostRider = makeGhost();
 function makeGhost() {
   const g = makeRider();
@@ -369,7 +370,9 @@ function updateGhost() {
   if ((i + 1) * 3 >= p.length) { ghostRider.visible = false; return; }
   const k = f - i, a = i * 3, b = a + 3;
   ghostRider.position.set(p[a] + (p[b] - p[a]) * k, p[a + 1] + (p[b + 1] - p[a + 1]) * k, p[a + 2] + (p[b + 2] - p[a + 2]) * k);
-  ghostRider.visible = true;
+  const apart = ghostRider.position.distanceTo(rider.position), fade = Math.min(1, Math.max(0, (apart - GHOST_HIDE) / (GHOST_FULL - GHOST_HIDE)));
+  GHOST_MAT.opacity = GHOST_OPACITY * fade;
+  ghostRider.visible = fade > 0;
 }
 function saveGhost(score) {   // keep the best go on this seed, a tenth of a second at a time
   if (!run.seedKey || run.samples.length < 10) { return; }

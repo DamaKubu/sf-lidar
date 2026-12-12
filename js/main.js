@@ -260,6 +260,38 @@ function frame(now) {
     }
     console.log(`BOT side mode=${mode} ticksOnRoof=${onRoof} lane=${P.lane}`);
   }
+  if (location.hash === "#crashcount") {   // test: crash, replay, then Retry and Next level, in each camera; exactly one bike should show at every step
+    const bikes = () => {
+      let n = 0;
+      if (rider.visible && rider.parent) { n++; }
+      if (fp.visible) { n++; }
+      if (ghostRider.visible && GHOST_MAT.opacity > 0) { n++; }
+      for (const f of fx) { if (f.m.userData.wreck && f.m.visible && f.m.parent) { n++; } }
+      return n;
+    };
+    const ride = (ticks) => { for (let k = 0; k < ticks && mode === "ride"; k++) { update(1 / 30); updateFx(1 / 30); recordFrame(1 / 30); updateCamera(1 / 30); updateGhost(); } };
+    const camBefore = camMode, out = [];
+    for (const c of ["behind", "chase", "pov"]) {
+      camMode = c;
+      start("level", ["rev8", 1]); ride(200);
+      const van = makeVehicle("van", 0xffffff); scene.add(van); objs.push({ kind: "van", lane: P.lane, s: P.s + 4, len: 5, h: 2.4, mesh: van, speed: 0 });
+      ride(30);
+      for (let k = 0; k < 90; k++) { updateFx(1 / 30); recordFrame(1 / 30); updateCamera(1 / 30); }
+      const crashN = bikes();
+      finishCrash();
+      let replayMax = 0;
+      for (let k = 0; k < 400 && mode === "replay"; k++) { updateReplay(1 / 30); replayMax = Math.max(replayMax, bikes()); }
+      endReplay(); updateCamera(1 / 30);
+      const overN = bikes();
+      $("again").click(); ride(60);
+      const retryN = bikes();
+      P.s = run.endS; ride(1);
+      $("again").click(); ride(30);
+      out.push(`${c}: crash=${crashN} replayMax=${replayMax} over=${overN} retry=${retryN} next=${bikes()} level=${run.level}`);
+    }
+    camMode = camBefore;
+    console.log("BOT crashcount " + out.join(" | "));
+  }
   if (location.hash === "#finale") {   // test: straight to the finale; logs the shares it computed
     startFinale(); console.log("BOT finale share " + finale.share.join("/") + " of " + finale.share.metres + " m, length " + finaleLength() + " s");
   }

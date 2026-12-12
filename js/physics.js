@@ -583,7 +583,7 @@ function crash(o) {
   // the bike comes apart: the frame tumbles, both wheels roll off on their own
   const frameM = new THREE.Group(), wreck = makeBike(false);
   wreck.g.position.set(0, -0.5, 0); wreck.g.scale.setScalar(0.85); frameM.add(wreck.g);
-  frameM.position.copy(at).add(new THREE.Vector3(0, 0.5, 0)); scene.add(frameM);
+  frameM.position.copy(at).add(new THREE.Vector3(0, 0.5, 0)); frameM.userData.wreck = true; scene.add(frameM);
   fx.push({ m: frameM, v: new THREE.Vector3(vel[0] * 0.5, 3, vel[2] * 0.5), w: new THREE.Vector3(6, 9, 3), g: 0.12 });
   for (const [z, side] of [[-0.55, 1], [0.5, -1]]) {
     const w = makeWheel(mat(0x22252b), mat(0xb8bec7)).g; w.scale.setScalar(0.85);

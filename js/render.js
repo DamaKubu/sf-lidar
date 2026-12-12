@@ -349,6 +349,7 @@ function updateGuide() {   // on the road ahead: the door zone hatched 1 m out f
 const _c = new THREE.Vector3(), _w = new THREE.Vector3();
 function updateCamera(dt) {
   if (rag) {
+    fp.visible = false;
     const pts = rag.list; _c.set(0, 0, 0); for (const p of pts) _c.add(_w.set(p.x, p.y, p.z)); _c.multiplyScalar(1 / pts.length);
     let spread = 0; for (const p of pts) spread = Math.max(spread, Math.hypot(p.x - _c.x, p.z - _c.z));
     const d = 4.2 + spread * 1.1;
