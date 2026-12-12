@@ -37,9 +37,9 @@ addEventListener("keydown", (e) => {
   // off the bike, any key moves on (except the settings keys and modifiers); held keys don't skip by accident
   const anyKey = !e.repeat && $("settings").hidden && !e.ctrlKey && !e.metaKey && !e.altKey && !NOT_ANY_KEY.includes(e.code) && !(e.target.closest && e.target.closest("button"));
   if (mode !== "ride" && mode !== "paused" && anyKey && moveOn()) { e.preventDefault(); return; }
-  if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); moveLane(+1); }   // lanes count right-to-left
-  if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); moveLane(-1); }
-  if (["ArrowUp", "KeyW", "Space"].includes(e.code)) { e.preventDefault(); if (mode === "ride") input.jump = 1; }
+  if (["ArrowLeft", "KeyA"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { moveLane(+1); } }   // lanes count right-to-left; a held key moves one lane, not to the kerb
+  if (["ArrowRight", "KeyD"].includes(e.code)) { e.preventDefault(); if (!e.repeat) { moveLane(-1); } }
+  if (["ArrowUp", "KeyW", "Space"].includes(e.code)) { e.preventDefault(); if (mode === "ride" && !e.repeat) { input.jump = 1; } }
   if (["ArrowDown", "KeyS"].includes(e.code)) { input.drop = 1; e.preventDefault(); }
   if (e.code === "KeyM") toggleMusic();
   if (e.code === "KeyV") { nextLook(); }
