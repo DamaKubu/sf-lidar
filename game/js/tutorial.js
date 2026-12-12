@@ -12,7 +12,7 @@ const TUT_PARKED = "sedan", TUT_PARKED_COLOUR = 0x2f4f7a, TUT_HINGE_BACK = 1.6, 
 const TUT_BEATS = [   // where (metres into the block), the lane it shuts, the coin lines [lane, from, to], when the hint shows (seconds before you reach it)
   { name: "door", at: 46, lane: 0, coins: [[0, 12, 30], [1, 38, 60]], show: 0, assist: 1.6 },
   { name: "lane", at: 80, lane: 1, coins: [[2, 68, 90]], show: 2.2, assist: 1.2 },
-  { name: "jump", at: 112, lane: -2, coins: [[1, 94, 104]], show: 0.65, assist: 0.65 },
+  { name: "jump", at: 112, lane: -2, coins: [[1, 94, 104]], show: 0.55, assist: 0.55 },
   { name: "roof", at: 150, lane: 1, coins: [[1, 122, 140], [1, 162, 184]], show: 0.6, assist: 0.6 },
 ];
 const TUT_TIMED = new Set(["door", "jump", "roof"]);   // beats where timing matters: slow motion on the first go too

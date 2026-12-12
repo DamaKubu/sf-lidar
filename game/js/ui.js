@@ -154,7 +154,8 @@ function endAttempt() {   // the end of an attempt, cleared or crashed: the map 
   const next = run.kind === "level" && run.cleared && run.level + 1 < levelList(run.set).length ? run.level + 1 : -1;
   let go = "Retry", goTo = () => start(run.kind, run.kind === "level" ? [run.set, run.level] : practiceName);
   if (next >= 0) { go = "Next level"; goTo = () => start("level", [run.set, next]); }
-  else if (run.kind === "level" && run.cleared) { go = "Endless"; goTo = () => start("endless"); }
+  else if (run.kind === "level" && run.cleared && nextLevel("rev8") < 0) { go = "Endless"; goTo = () => start("endless"); }
+  else if (run.kind === "level" && run.cleared) { go = "Menu"; goTo = showMenu; }   // the last Pacific Heights level: Endless still waits for the five Rev8 levels
   else if (run.kind === "endless" || run.kind === "daily") { go = "Ride again"; }
   $("card").innerHTML = `<h2>${titleFor()}</h2>
     <canvas class="strip" id="strip"></canvas>
@@ -170,7 +171,7 @@ function endAttempt() {   // the end of an attempt, cleared or crashed: the map 
   $("card").classList.add("debrief");
   $("again").onclick = goTo;
   if (run.kind === "level" && run.cleared) { addLink($("after"), "Retry for stars", () => start("level", [run.set, run.level]), false); }
-  addLink($("after"), "Menu", showMenu, false);
+  if (go !== "Menu") { addLink($("after"), "Menu", showMenu, false); }
   $("after").insertAdjacentHTML("beforeend", `<span class="keys">any key: ${go.toLowerCase()}</span>`);
   if ($("copy")) { $("copy").onclick = () => { copyText($("shareLine").textContent); $("copy").textContent = "Copied"; }; }
   $("menu").hidden = false;

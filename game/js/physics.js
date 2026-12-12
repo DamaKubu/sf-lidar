@@ -283,7 +283,7 @@ function surfTick(c, dt) {
 }
 function hopOff(c) {   // the ride is over: a little hop off the back, and the driver speeds away
   c.shrug = true; P.onCar = null; playLog.event("surf-end", c.got);
-  if (!P.air) { P.vy = 6.5; P.air = true; P.coyote = 0; P.sqA = -0.35; P.sqT = 0; sfx("jump"); }
+  if (!P.air) { P.vy = HOP_OFF_V; P.air = true; P.coyote = 0; P.sqA = -0.35; P.sqT = 0; sfx("jump"); }
   const w = sprite(pick(["THANKS!", "CHEERS!", "BYE!"]), "#7cf0ff"); w.position.set(P.x, 3.0, -(P.s + 2)); scene.add(w); fx.push({ m: w, word: true, follow: true, t: 0, life: 0.8 });
 }
 function poseRider(dt, prevX) {
@@ -349,6 +349,7 @@ const RAG_HINGES = [["lHip", "lKn", "lFt", 1, 0.45], ["rHip", "rKn", "rFt", 1, 0
 // cones: [joint, child, side (+1 left, -1 right), most it may swing behind the body, how far across the body]
 const RAG_CONES = [["lHip", "lKn", 1, 0.45, 0.25], ["rHip", "rKn", -1, 0.45, 0.25], ["lSh", "lEl", 1, 0.9, 0.35], ["rSh", "rEl", -1, 0.9, 0.35]];
 const RAG_G = 14, RAG_STEP = 1 / 120, RAG_PASSES = 6, RAG_AIR_DAMP = 0.998, RAG_FRICTION = 0.7, RAG_BOUNCE = 0.15, RAG_NECK = 0.85, RAG_LIMIT = 0.6;
+const RAG_CLEAR = 0.4, RAG_TALL = 1.2;   // how far behind a vehicle's box the body starts if the crash put it inside; lower things it goes over instead
 const RAG_TONE = [0.05, 0.012], RAG_TONE_FADE = 1.5;   // pull towards the relaxed pose per step: bracing at first, then limp
 const RAG_SOLID = new Set(["car", "slow", "van", "truck", "bin", "barrier"]);
 // what you see: [from, to, thickness, colour]; the torso is drawn as one block
@@ -356,6 +357,10 @@ const RAG_LIMBS = [["lSh", "lEl", 0.11, 0x3fa9f5], ["lEl", "lHa", 0.09, 0x3fa9f5
   ["lHip", "lKn", 0.14, 0x1d2533], ["lKn", "lFt", 0.11, 0x1d2533], ["rHip", "rKn", 0.14, 0x1d2533], ["rKn", "rFt", 0.11, 0x1d2533], ["neck", "head", 0.07, 0xd9a77f]];
 const _gs = new THREE.Vector3(), _gu = new THREE.Vector3(), _gf = new THREE.Vector3(), _ga = new THREE.Vector3(), _gb = new THREE.Vector3(), _gm = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
 function makeRagdoll(at, vel) {
+  const boxes = ragBoxes(at);
+  for (const B of boxes) {   // ridden into the back of a van or truck (its open doors reach out behind it): the body starts just behind it, not inside
+    if (B.max.y > RAG_TALL && at.x > B.min.x - RAG_CLEAR && at.x < B.max.x + RAG_CLEAR && at.y < B.max.y && at.z > B.min.z - RAG_CLEAR && at.z < B.max.z + RAG_CLEAR) { at.z = B.max.z + RAG_CLEAR; }
+  }
   const pts = {};
   for (const [k, p] of Object.entries(RAG_PTS)) {
     const x = at.x + p[0], y = at.y + p[1] * 0.95, z = at.z + p[2];
@@ -382,7 +387,7 @@ function makeRagdoll(at, vel) {
   scene.add(head);
   const pack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.4, 0.18), mat(0xffd23f)); scene.add(pack);
   addRagInjuries(bones, head);
-  return { pts, list: Object.values(pts), sticks, lens, torsoLocal, bones, torso, head, pack, boxes: ragBoxes(at), t: 0, broken: false, hits: 0, acc: 0,
+  return { pts, list: Object.values(pts), sticks, lens, torsoLocal, bones, torso, head, pack, boxes, t: 0, broken: false, hits: 0, acc: 0,
     st: { maxH: 0, air: 0, rot: 0, ang: null, bounces: 0, down: false, slide: 0, x0: at.x, z0: at.z, landed: false } };
 }
 function addRagInjuries(bones, head) {   // the sling, the cast and the bandage stay on
@@ -442,7 +447,7 @@ function ragJoints(r, tone) {
     for (const [a, b, dir] of RAG_REST) {
       const len = r.lens[a + b] || r.lens[b + a], A = p[a], B = p[b];
       _ga.set(0, 0, 0).addScaledVector(_gs, dir[0]).addScaledVector(_gu, dir[1]).addScaledVector(_gf, dir[2]).normalize().multiplyScalar(len);
-      B.x += (A.x + _ga.x - B.x) * tone; B.y += (A.y + _ga.y - B.y) * tone; B.z += (A.z + _ga.z - B.z) * tone;
+      ragPair(B, A, (A.x + _ga.x - B.x) * tone, (A.y + _ga.y - B.y) * tone, (A.z + _ga.z - B.z) * tone);
     }
   }
   for (const [a, m, c, way, fold] of RAG_HINGES) {   // knees and elbows: bend one way, and not further than a fold
@@ -452,21 +457,29 @@ function ragJoints(r, tone) {
     _ga.set(C.x - A.x, C.y - A.y, C.z - A.z); const L2 = _ga.lengthSq() || 1e-6;
     _gb.set(M.x - A.x, M.y - A.y, M.z - A.z); _gb.addScaledVector(_ga, -_gb.dot(_ga) / L2);   // the joint's offset from the straight line
     const out = _gb.dot(_gf) * way;
-    if (out < 0) { M.x -= _gf.x * out * way * RAG_LIMIT; M.y -= _gf.y * out * way * RAG_LIMIT; M.z -= _gf.z * out * way * RAG_LIMIT; }
+    if (out < 0) { ragHinge(M, A, C, -_gf.x * out * way * RAG_LIMIT, -_gf.y * out * way * RAG_LIMIT, -_gf.z * out * way * RAG_LIMIT); }
   }
   for (const [j, c, side, back, across] of RAG_CONES) {   // hips and shoulders: not far behind the body, not through it
     const J = p[j], C = p[c], len = r.lens[j + c];
     _ga.set(C.x - J.x, C.y - J.y, C.z - J.z);
     const b = _ga.dot(_gf) + back * len, s = _ga.dot(_gs) * side + across * len;
-    if (b < 0) { C.x -= _gf.x * b * RAG_LIMIT; C.y -= _gf.y * b * RAG_LIMIT; C.z -= _gf.z * b * RAG_LIMIT; }
-    if (s < 0) { C.x -= _gs.x * s * side * RAG_LIMIT; C.y -= _gs.y * s * side * RAG_LIMIT; C.z -= _gs.z * s * side * RAG_LIMIT; }
+    if (b < 0) { ragPair(C, J, -_gf.x * b * RAG_LIMIT, -_gf.y * b * RAG_LIMIT, -_gf.z * b * RAG_LIMIT); }
+    if (s < 0) { ragPair(C, J, -_gs.x * s * side * RAG_LIMIT, -_gs.y * s * side * RAG_LIMIT, -_gs.z * s * side * RAG_LIMIT); }
   }
   const H = p.head, N = p.neck;   // the neck: the head stays within about 30 degrees of the spine
   _ga.set(H.x - N.x, H.y - N.y, H.z - N.z); const hl = _ga.length() || 1e-6;
   if (_ga.dot(_gu) / hl < RAG_NECK) {
     _gb.copy(_ga).multiplyScalar(1 / hl).lerp(_gu, 0.5).normalize().multiplyScalar(hl);
-    H.x += (N.x + _gb.x - H.x) * RAG_LIMIT; H.y += (N.y + _gb.y - H.y) * RAG_LIMIT; H.z += (N.z + _gb.z - H.z) * RAG_LIMIT;
+    ragPair(H, N, (N.x + _gb.x - H.x) * RAG_LIMIT, (N.y + _gb.y - H.y) * RAG_LIMIT, (N.z + _gb.z - H.z) * RAG_LIMIT);
   }
+}
+function ragPair(B, A, dx, dy, dz) {   // bend B by d against A: each takes half, so a joint never pushes the whole body along
+  B.x += dx / 2; B.y += dy / 2; B.z += dz / 2;
+  A.x -= dx / 2; A.y -= dy / 2; A.z -= dz / 2;
+}
+function ragHinge(M, A, C, dx, dy, dz) {   // bend a knee or elbow M by d: the two ends give way the other way
+  M.x += dx * 2 / 3; M.y += dy * 2 / 3; M.z += dz * 2 / 3;
+  for (const E of [A, C]) { E.x -= dx / 3; E.y -= dy / 3; E.z -= dz / 3; }
 }
 function ragCollide(r, p, h) {   // the street and the boxes: pushed out, then sliding friction on what you rest on
   let floor = p.r, onTop = false;
@@ -476,10 +489,10 @@ function ragCollide(r, p, h) {   // the street and the boxes: pushed out, then s
     let best = 0;
     for (let i = 1; i < 5; i++) { if (pen[i] < pen[best]) { best = i; } }
     if (best === 0) { floor = Math.max(floor, B.max.y + p.r); onTop = true; }
-    if (best === 1) { p.x = B.min.x - p.r; }
-    if (best === 2) { p.x = B.max.x + p.r; }
-    if (best === 3) { p.z = B.min.z - p.r; }
-    if (best === 4) { p.z = B.max.z + p.r; }
+    if (best === 1) { ragWall(p, "x", "px", B.min.x - p.r, -1); }
+    if (best === 2) { ragWall(p, "x", "px", B.max.x + p.r, 1); }
+    if (best === 3) { ragWall(p, "z", "pz", B.min.z - p.r, -1); }
+    if (best === 4) { ragWall(p, "z", "pz", B.max.z + p.r, 1); }
   }
   if (p.y >= floor) { return; }
   const vy = p.y - p.py;
@@ -488,6 +501,12 @@ function ragCollide(r, p, h) {   // the street and the boxes: pushed out, then s
   const vx = p.x - p.px, vz = p.z - p.pz, v = Math.hypot(vx, vz), slow = RAG_FRICTION * RAG_G * h * h / RAG_PASSES;
   const keep = v > slow ? (v - slow) / v : 0;
   p.px = p.x - vx * keep; p.pz = p.z - vz * keep;
+}
+function ragWall(p, axis, prev, at, out) {   // pushed out of a side of a box: moved without gaining speed, and a little bounce off it if it was going in
+  const v = p[axis] - p[prev];
+  p[axis] = at;
+  p[prev] = at - v;
+  if (v * out < 0) { p[prev] = at + v * RAG_BOUNCE; }
 }
 function drawRagdoll(r) {
   for (const b of r.bones) { placeBetween(b.m, r.pts[b.a], r.pts[b.b]); }
@@ -555,7 +574,7 @@ function ouch(o) {
   P.hurts.push(injury[0]); rider.userData[injury[0]].visible = true;
   P.hurtT = HURT_TIME; slow = 0.8; shake = 0.45; runT = Math.max(0, runT - 4); P.sense = 1;
   markEvent(o.kind === "door" ? "door" : "bump");
-  if (!P.air) { P.vy = 5; P.air = true; P.takeoffY = P.y; }
+  if (!P.air) { P.vy = OUCH_V; P.air = true; P.takeoffY = P.y; }
   if (o.kind === "person") { o.dead = true; o.mesh.rotation.x = -1.4; o.mesh.position.y = 0.2; }   // knocked flat, cartoon style
   sfx("bonk"); sfx("snap");
   try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
@@ -583,7 +602,7 @@ function crash(o) {
   // the bike comes apart: the frame tumbles, both wheels roll off on their own
   const frameM = new THREE.Group(), wreck = makeBike(false);
   wreck.g.position.set(0, -0.5, 0); wreck.g.scale.setScalar(0.85); frameM.add(wreck.g);
-  frameM.position.copy(at).add(new THREE.Vector3(0, 0.5, 0)); scene.add(frameM);
+  frameM.position.copy(at).add(new THREE.Vector3(0, 0.5, 0)); frameM.userData.wreck = true; scene.add(frameM);
   fx.push({ m: frameM, v: new THREE.Vector3(vel[0] * 0.5, 3, vel[2] * 0.5), w: new THREE.Vector3(6, 9, 3), g: 0.12 });
   for (const [z, side] of [[-0.55, 1], [0.5, -1]]) {
     const w = makeWheel(mat(0x22252b), mat(0xb8bec7)).g; w.scale.setScalar(0.85);

@@ -130,14 +130,14 @@ const playLog = {
     this.input("key" + (e.repeat ? "-repeat" : ""), action);
   },
   moveDone(e) {   // after main.js handled a finger move: did it just call it a swipe?
-    if (!this.cur || this.pre.touch === null || this.pre.done || touch === null || !touch.done) { return; }
+    if (!this.cur || this.pre.touch === null || this.pre.done || touch === null || !touch.done || touch.id !== e.pointerId) { return; }
     const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
     let action = dy < 0 ? "jump" : "drop";
     if (Math.abs(dx) > Math.abs(dy)) { action = dx < 0 ? "left" : "right"; }
     this.input(e.pointerType + "-swipe", action);
   },
   upDone(e) {   // after main.js handled a finger lift: a tap is a jump while riding, otherwise start, skip or retry
-    if (!this.cur || this.pre.touch === null || this.pre.done) { return; }
+    if (!this.cur || this.pre.touch === null || this.pre.done || this.pre.touch.id !== e.pointerId) { return; }
     this.input(e.pointerType + "-tap", this.pre.mode === "ride" ? "jump" : "next");
   },
   input(src, action) {
