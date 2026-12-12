@@ -2,7 +2,7 @@
 
 Play the latest at https://damakubu.github.io/sf-lidar/game/ and the original at https://damakubu.github.io/sf-lidar/game/releases/v0.1.0/
 
-## Unreleased
+## v0.18.0
 - Snappier jump: the top comes at 0.37 s instead of 0.53 s, a shorter hang there and a faster fall, 0.67 s in the air instead of 0.94 s; the same 2.15 m peak, so car roofs, roof hops, car to truck, kerb hops and head-on hops are all still in reach. Swipes act from 20 px instead of 28, and a second finger no longer sets off a jump.
 - Fixed a second bike and rider after a crash: the first-person bike stayed in view through the tumble, replay and debrief, and on Retry the ghost of the go you just crashed sat on your own bike (it now fades out when it is within a few metres of you).
 - Fixed the crash body shooting off down the street: riding into the back of a van or truck started it inside the vehicle, and its joints pushed the whole body along; it now falls, tumbles and slides as far as the speed you hit at allows.
