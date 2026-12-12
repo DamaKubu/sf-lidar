@@ -283,7 +283,7 @@ function surfTick(c, dt) {
 }
 function hopOff(c) {   // the ride is over: a little hop off the back, and the driver speeds away
   c.shrug = true; P.onCar = null; playLog.event("surf-end", c.got);
-  if (!P.air) { P.vy = 6.5; P.air = true; P.coyote = 0; P.sqA = -0.35; P.sqT = 0; sfx("jump"); }
+  if (!P.air) { P.vy = HOP_OFF_V; P.air = true; P.coyote = 0; P.sqA = -0.35; P.sqT = 0; sfx("jump"); }
   const w = sprite(pick(["THANKS!", "CHEERS!", "BYE!"]), "#7cf0ff"); w.position.set(P.x, 3.0, -(P.s + 2)); scene.add(w); fx.push({ m: w, word: true, follow: true, t: 0, life: 0.8 });
 }
 function poseRider(dt, prevX) {
@@ -555,7 +555,7 @@ function ouch(o) {
   P.hurts.push(injury[0]); rider.userData[injury[0]].visible = true;
   P.hurtT = HURT_TIME; slow = 0.8; shake = 0.45; runT = Math.max(0, runT - 4); P.sense = 1;
   markEvent(o.kind === "door" ? "door" : "bump");
-  if (!P.air) { P.vy = 5; P.air = true; P.takeoffY = P.y; }
+  if (!P.air) { P.vy = OUCH_V; P.air = true; P.takeoffY = P.y; }
   if (o.kind === "person") { o.dead = true; o.mesh.rotation.x = -1.4; o.mesh.position.y = 0.2; }   // knocked flat, cartoon style
   sfx("bonk"); sfx("snap");
   try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}

@@ -3,6 +3,7 @@
 
 // ---------------------------------------------------------------- input
 const input = { jump: 0, drop: 0 };
+const SWIPE_PX = 20;   // a finger this far from where it went down is a swipe, acted on at once (a tap acts when the finger lifts)
 function moveLane(d) {
   if (mode !== "ride") return;
   const to = Math.max(SIDEWALK, Math.min(2, P.lane + d));
@@ -16,13 +17,13 @@ function moveLane(d) {
     return;
   }
   if (to === SIDEWALK) {   // a little hop up the kerb
-    if (!P.air) { P.vy = 4.2; P.air = true; P.coyote = 0; }
+    if (!P.air) { P.vy = KERB_UP_V; P.air = true; P.coyote = 0; }
     for (const o of objs) {
       if (o.kind === "person" && o.onWalk === 1 && Math.abs(o.s - P.s) < 4) { o.dodged = true; o.dodge = 1.1; o.dx = 1.1; }   // nobody gets landed on: whoever is right there jumps aside
     }
     if (!walkNoted) { walkNoted = true; store.set("dash-walknote", true); popText("SIDEWALK", 2600, "illegal in SF: 3 s free, then it costs coins"); }
   }
-  if (P.lane === SIDEWALK && !P.air) { P.vy = 2.6; P.air = true; P.coyote = 0; }   // a little hop down off the kerb
+  if (P.lane === SIDEWALK && !P.air) { P.vy = KERB_DOWN_V; P.air = true; P.coyote = 0; }   // a little hop down off the kerb
   P.wantDown = false;
   setLane(to); sfx("swish");
 }
@@ -45,17 +46,19 @@ addEventListener("keydown", (e) => {
   if (e.code === "KeyC") { nextCam(); }
   if (e.code === "Escape") { $("settings").hidden ? openSettings() : closeSettings(); }
 });
-let touch = null;
-addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button, a, .settings")) return; touch = { x: e.clientX, y: e.clientY, done: false }; });
+let touch = null;   // the finger that went down last; another finger lifting or moving doesn't count as its tap or swipe
+addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest("button, a, .settings")) return; touch = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false }; });
+addEventListener("pointercancel", (e) => { if (touch && touch.id === e.pointerId) { touch = null; } });
 addEventListener("pointermove", (e) => {
-  if (!touch || mode !== "ride") return;
+  if (!touch || touch.id !== e.pointerId || mode !== "ride") return;
   const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
   if (touch.done) return;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
   touch.done = true;
   if (Math.abs(dx) > Math.abs(dy)) moveLane(dx < 0 ? +1 : -1); else if (dy < 0) input.jump = 1; else input.drop = 1;
 });
 addEventListener("pointerup", (e) => {
+  if (touch && touch.id !== e.pointerId) { return; }
   const tap = touch && !touch.done;
   touch = null;
   if (!tap || (e.target.closest && e.target.closest("a, button, .settings"))) { return; }
@@ -255,7 +258,7 @@ function frame(now) {
     const mesh = makeVehicle("sedan", 0xd8dde3); scene.add(mesh); objs.push({ kind: "car", lane: 1, s: P.s + 8, len: 4.5, h: 1.5, mesh, speed: 0, platform: true });
     let maxY = 0, onRoof = 0;
     for (let k = 0; k < 90 && mode === "ride"; k++) {
-      if (k === 2) input.jump = 1; if (k === 6) moveLane(1);
+      if (k === 8) input.jump = 1; if (k === 12) moveLane(1);
       update(1 / 30); updateCamera(1 / 30); if (Math.abs(P.y - 1.5) < 0.01 && !P.air) onRoof++;
     }
     console.log(`BOT side mode=${mode} ticksOnRoof=${onRoof} lane=${P.lane}`);

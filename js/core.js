@@ -43,9 +43,10 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xb8a88a, 0.85));
 const sun = new THREE.DirectionalLight(0xfff4e0, 0.9); sun.position.set(-6, 10, 3); scene.add(sun);
 
 // ---------------------------------------------------------------- state
-// jump: quick rise, a little hang at the top, faster fall. ~0.93 s in the air, peak ~2.15 m:
+// jump: snappy rise, a short hang at the top, a faster fall. ~0.67 s in the air, peak ~2.15 m at ~0.37 s:
 // clears cones, bins and doors, reaches car roofs, but not a truck roof (3.4 m, needs 2.4 m) from the street
-const JUMP = 9.3, G_UP = 21, G_DOWN = 34, HANG_V = 2.2, HANG_G = 0.55, DROP_V = -15;
+const JUMP = 12.4, G_UP = 36, G_DOWN = 60, HANG_V = 1.3, HANG_G = 0.55, DROP_V = -19;
+const KERB_UP_V = 5.5, KERB_DOWN_V = 3.4, HOP_OFF_V = 8.5, OUCH_V = 6.5;   // small hops: up the kerb, down off it, off the back of a surfed car, knocked up by a bump
 const JUMP_BUFFER = 0.14, COYOTE = 0.1;   // a jump pressed a little early still happens; so does one a little late off a roof edge
 const LANE_TIME = 0.16, BUMP_GRACE = 0.3, STEP = 1 / 120;
 const CRASH_SKIP = 900, CARD_LOCK = 300;   // milliseconds after a crash before a key skips the tumble and replay; after a card shows before a key leaves it
