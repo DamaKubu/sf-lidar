@@ -11,9 +11,18 @@
     "link": "game/",
     "linkLabel": "Play",
     "extraLinks": [
-      { "label": "Classic mode", "href": "game/classic.html" },
-      { "label": "First version (v0.1.0)", "href": "game/releases/v0.1.0/" },
-      { "label": "Code", "href": "https://github.com/DamaKubu/sf-lidar/tree/main/game" }
+      {
+        "label": "Classic mode",
+        "href": "game/classic.html"
+      },
+      {
+        "label": "First version (v0.1.0)",
+        "href": "game/releases/v0.1.0/"
+      },
+      {
+        "label": "Code",
+        "href": "https://github.com/DamaKubu/sf-lidar/tree/main/game"
+      }
     ]
   },
   "projects": [
@@ -23,12 +32,15 @@
       "kind": "Browser toy",
       "place": "Balmy Alley",
       "blurb": "Paint a spot on the alley's wall, then slide through twenty years and watch it fade by the sun it really gets.",
-      "image": "",
-      "imageAlt": "",
+      "image": "img/paint_your_wall_card.jpg",
+      "imageAlt": "The paint toy: the alley as a line of dots tinted by sun, beside the colour and brush panel",
       "link": "paint/",
       "linkLabel": "Open the toy",
       "extraLinks": [
-        { "label": "How it works", "href": "https://github.com/DamaKubu/sf-lidar/blob/main/paint/README.md" }
+        {
+          "label": "How it works",
+          "href": "https://github.com/DamaKubu/sf-lidar/blob/main/paint/README.md"
+        }
       ],
       "youtube": "",
       "status": "",
@@ -45,7 +57,10 @@
       "link": "img/which_wall_fades_first_poster.jpg",
       "linkLabel": "Poster",
       "extraLinks": [
-        { "label": "Full size PNG", "href": "img/full/which_wall_fades_first_poster.png" }
+        {
+          "label": "Full size PNG",
+          "href": "img/full/which_wall_fades_first_poster.png"
+        }
       ],
       "youtube": "",
       "status": "Video coming",
@@ -62,7 +77,10 @@
       "link": "img/sky_over_the_alley_poster.jpg",
       "linkLabel": "Poster",
       "extraLinks": [
-        { "label": "Full size PNG", "href": "img/full/sky_over_the_alley_poster.png" }
+        {
+          "label": "Full size PNG",
+          "href": "img/full/sky_over_the_alley_poster.png"
+        }
       ],
       "youtube": "",
       "status": "Video coming",

@@ -22,7 +22,7 @@ Clearing level 5 plays a short finale (any key skips it; **Finale** on the start
 five streets with their room to pass and your best line, the share of them where a legal pass fits, then your stars.
 Progress stays in your browser.
 
-Play it at https://damakubu.github.io/door-zone-dash/
+Play it at https://damakubu.github.io/sf-lidar/game/
 
 ## What the game shows
 
