@@ -71,6 +71,10 @@ main,
   aspect-ratio: 16 / 10;
   object-fit: cover;
   object-position: top;
+}
+
+#a-year-of-shadows .thumb {
+  object-position: center;
   background: #0a0b0d;
 }
 
