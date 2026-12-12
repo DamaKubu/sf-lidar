@@ -107,7 +107,7 @@ Practice runs use the Rev8 blocks, starting on Jackson St, and their scores don'
 
 Test hooks (add to the URL): `#bot` (the game plays itself and logs), `#lanes`, `#surf`, `#roof`, `#side`, `#keys`,
 `#rag60card`, `#finale` (straight to the finale), `#crashcount` (crash, replay, Retry and Next level in each camera: one bike in view
-at every step). `classic.html` is the earlier, slower game mode.
+at every step), `#truckhits` (every way into a truck at 60 and 30 fps: how high and how far the body goes, and when it settles). `classic.html` is the earlier, slower game mode.
 
 ## Files
 

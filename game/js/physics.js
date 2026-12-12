@@ -349,7 +349,8 @@ const RAG_HINGES = [["lHip", "lKn", "lFt", 1, 0.45], ["rHip", "rKn", "rFt", 1, 0
 // cones: [joint, child, side (+1 left, -1 right), most it may swing behind the body, how far across the body]
 const RAG_CONES = [["lHip", "lKn", 1, 0.45, 0.25], ["rHip", "rKn", -1, 0.45, 0.25], ["lSh", "lEl", 1, 0.9, 0.35], ["rSh", "rEl", -1, 0.9, 0.35]];
 const RAG_G = 14, RAG_STEP = 1 / 120, RAG_PASSES = 6, RAG_AIR_DAMP = 0.998, RAG_FRICTION = 0.7, RAG_BOUNCE = 0.15, RAG_NECK = 0.85, RAG_LIMIT = 0.6;
-const RAG_CLEAR = 0.4, RAG_TALL = 1.2;   // how far behind a vehicle's box the body starts if the crash put it inside; lower things it goes over instead
+const RAG_CLEAR = 0.4, RAG_TALL = 1.2;   // how far outside a vehicle's box the body starts if the crash put it inside; lower things it goes over instead
+const RAG_WALL_UP = 1.5;   // ridden into something taller than a low car: a small hop up off the impact, not a launch over it
 const RAG_TONE = [0.05, 0.012], RAG_TONE_FADE = 1.5;   // pull towards the relaxed pose per step: bracing at first, then limp
 const RAG_SOLID = new Set(["car", "slow", "van", "truck", "bin", "barrier"]);
 // what you see: [from, to, thickness, colour]; the torso is drawn as one block
@@ -358,8 +359,8 @@ const RAG_LIMBS = [["lSh", "lEl", 0.11, 0x3fa9f5], ["lEl", "lHa", 0.09, 0x3fa9f5
 const _gs = new THREE.Vector3(), _gu = new THREE.Vector3(), _gf = new THREE.Vector3(), _ga = new THREE.Vector3(), _gb = new THREE.Vector3(), _gm = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0), _d = new THREE.Vector3();
 function makeRagdoll(at, vel) {
   const boxes = ragBoxes(at);
-  for (const B of boxes) {   // ridden into the back of a van or truck (its open doors reach out behind it): the body starts just behind it, not inside
-    if (B.max.y > RAG_TALL && at.x > B.min.x - RAG_CLEAR && at.x < B.max.x + RAG_CLEAR && at.y < B.max.y && at.z > B.min.z - RAG_CLEAR && at.z < B.max.z + RAG_CLEAR) { at.z = B.max.z + RAG_CLEAR; }
+  for (const B of boxes) {   // the crash put you inside a van or truck (its open doors reach out behind it, or you were beside it): the body starts just outside its nearest side
+    if (B.max.y > RAG_TALL && at.x > B.min.x - RAG_CLEAR && at.x < B.max.x + RAG_CLEAR && at.y < B.max.y && at.z > B.min.z - RAG_CLEAR && at.z < B.max.z + RAG_CLEAR) { ragOutside(at, B); }
   }
   const pts = {};
   for (const [k, p] of Object.entries(RAG_PTS)) {
@@ -389,6 +390,15 @@ function makeRagdoll(at, vel) {
   addRagInjuries(bones, head);
   return { pts, list: Object.values(pts), sticks, lens, torsoLocal, bones, torso, head, pack, boxes, t: 0, broken: false, hits: 0, acc: 0,
     st: { maxH: 0, air: 0, rot: 0, ang: null, bounces: 0, down: false, slide: 0, x0: at.x, z0: at.z, landed: false } };
+}
+function ragOutside(at, B) {   // moved out through the back, the front or a side of the box, whichever is nearest
+  const way = [B.max.z - at.z, at.z - B.min.z, B.max.x - at.x, at.x - B.min.x];
+  let best = 0;
+  for (let i = 1; i < 4; i++) { if (way[i] < way[best]) { best = i; } }
+  if (best === 0) { at.z = B.max.z + RAG_CLEAR; }
+  if (best === 1) { at.z = B.min.z - RAG_CLEAR; }
+  if (best === 2) { at.x = B.max.x + RAG_CLEAR; }
+  if (best === 3) { at.x = B.min.x - RAG_CLEAR; }
 }
 function addRagInjuries(bones, head) {   // the sling, the cast and the bandage stay on
   const white = mat(0xf2f2f2);
@@ -597,7 +607,7 @@ function crash(o) {
   let vel = [(rand() - 0.5) * 2, 7.5, -f * 0.75];
   if (o.kind === "door") { vel = [-3.5, 6.5, -f * 0.5]; }
   else if (o.kind === "passer") { vel = [4, 7, -f * 1.2]; }
-  else if (o.h > 1.2) { vel = [(rand() - 0.5) * 3, 6.5, f * 0.35]; }
+  else if (o.h > 1.2) { vel = [(rand() - 0.5) * 3, RAG_WALL_UP, f * 0.35]; }
   rag = makeRagdoll(at, vel);
   // the bike comes apart: the frame tumbles, both wheels roll off on their own
   const frameM = new THREE.Group(), wreck = makeBike(false);

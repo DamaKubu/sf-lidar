@@ -298,6 +298,7 @@ function frame(now) {
   if (location.hash === "#finale") {   // test: straight to the finale; logs the shares it computed
     startFinale(); console.log("BOT finale share " + finale.share.join("/") + " of " + finale.share.metres + " m, length " + finaleLength() + " s");
   }
+  if (location.hash === "#truckhits") { truckHits(); }
   if (location.hash.startsWith("#bot")) runBot(parseInt(location.hash.slice(4)) || 2400);
 })();
 
@@ -321,4 +322,87 @@ async function runBot(ticks) {
   }
   if (ticks < 2400 && mode === "ride") mode = "pause";
   console.log(`BOT end mode=${mode} dist=${Math.round(P.dist)} coins=${P.coins} speed=${Math.round(P.v * 3.6)} t=${runT.toFixed(1)}`);
+}
+
+// test (#truckhits): every way into a truck at 60 and 30 fps; how fast, how high and how far the body goes, and when it settles
+const TRUCK_HIT_LIMITS = { h: 4, travel: 15, settle: 3 };
+function truckHits() {
+  const out = [], worst = { v: 0, h: 0, travel: 0, settle: 0 };
+  const clean = (rt, lane) => {
+    start("endless"); runT = rt; P.v = 9 + 16 * ramp(100);
+    for (const o of objs) { scene.remove(o.mesh); }
+    for (const c of passers) { scene.remove(c.mesh); }
+    objs.length = 0; passers.length = 0;
+    nextPat = 1e9; nextPasser = 1e9; nextOncoming = 1e9; nextWalker = 1e9;
+    setLaneNow(lane); P.noOver = true;
+  };
+  const truck = (lane, s, speed) => {
+    const mesh = truckMesh(); scene.add(mesh); mesh.userData.haz.forEach((l) => (l.visible = false));
+    const o = { kind: "truck", lane, s, len: 9, h: 3.4, mesh, speed, platform: true };
+    objs.push(o); mesh.position.set(objX(o), 0, -(s + o.len / 2)); mesh.updateMatrixWorld(true);
+    return o;
+  };
+  const carRoof = (gap) => {
+    const carS = P.s + 0.5; addJamVehicle(false, carS); const car = objs[objs.length - 1]; car.s = carS;
+    P.y = car.h; P.air = false;
+    return truck(1, carS + car.len + gap, 0);
+  };
+  const tick = (fps, ctl) => {
+    let dt = 1 / fps;
+    if (slow > 0) { slow -= dt; dt *= 0.4; }
+    const n = Math.ceil(dt / STEP - 1e-6);
+    for (let k = 0; k < n && mode === "ride"; k++) { if (ctl) { ctl(); } update(dt / n); }
+    updateFx(dt);
+  };
+  const cases = [];
+  for (const rt of [5, 60, 200]) {
+    for (const lane of [0, 1, 2]) { cases.push([`rear lane${lane} ${rt} s in`, () => { clean(rt, lane); truck(lane, P.s + 10, 0); }]); }
+  }
+  for (const early of [0.05, 0.15, 0.3, 0.45]) {
+    cases.push([`jump into back ${early}s`, () => { clean(60, 1); const o = truck(1, P.s + 12, 0), at = o.s - P.v * (0.67 - early); return () => { if (!P.air && P.s > at) { input.jump = 1; } }; }]);
+  }
+  for (const side of [-1, 1]) {
+    cases.push([`beside it ${side < 0 ? "left" : "right"}`, () => { clean(60, 1); const o = truck(1, P.s - 4, 0); P.x = objX(o) + side * 0.9; crash(o); }]);
+  }
+  cases.push(["truck from behind", () => { clean(60, 1); truck(1, P.s - 20, P.v + 8); }]);
+  cases.push(["oncoming truck", () => { clean(60, 1); truck(1, P.s + 30, -10); }]);
+  cases.push(["oncoming truck, jumped", () => { clean(60, 1); const o = truck(1, P.s + 30, -10); return () => { if (!P.air && o.s - P.s < 6) { input.jump = 1; } }; }]);
+  for (const wait of [0, 0.25, 0.5]) {
+    cases.push([`car roof to truck ${wait}s`, () => { clean(60, 1); carRoof(2.4); let t = 0; return () => { t += STEP; if (t > wait && t < wait + STEP * 1.5) { input.jump = 1; } }; }]);
+  }
+  cases.push(["car roof, no jump", () => { clean(60, 1); carRoof(1.6); }]);
+  for (const drop of [0.2, 0.35, 0.5]) {
+    cases.push([`car roof, jumped and dropped short ${drop}s`, () => { clean(60, 1); carRoof(3.2); let t = 0; return () => { t += STEP; if (t < STEP * 1.5) { input.jump = 1; } if (t > drop && t < drop + STEP * 1.5) { input.drop = 1; } }; }]);
+  }
+  for (const rt of [20, 150]) {
+    cases.push([`surfing into truck ${rt} s in`, () => {
+      clean(rt, 2); const mesh = makeVehicle("sedan", 0x2f4f7a); scene.add(mesh); passers.push({ s: P.s - 12, v: P.v + 8, v0: P.v + 8, mesh, honked: false });
+      truck(2, P.s + 60, 0);
+      return () => { const c = passers[0]; if (c && !P.air && !P.onCar && P.s - 1.2 - c.s < (c.v - P.v) * 0.25 && P.s - 1.2 - c.s > 0) { input.jump = 1; } };
+    }]);
+  }
+  for (const fps of [60, 30]) {
+    for (const [name, setup] of cases) {
+      seedRandom(hashSeed(name));
+      const ctl = setup();
+      let from = { x: P.x, y: P.y, z: -(P.s - 0.75) };
+      for (let k = 0; k < 10 * fps && mode === "ride"; k++) { from = { x: P.x, y: P.y, z: -(P.s - 0.75) }; tick(fps, ctl); }
+      if (!rag) { out.push(`${name} @${fps}: no crash, y=${P.y.toFixed(2)}`); clearFx(); mode = "pause"; continue; }
+      const r = rag;
+      let v = 0, h = 0, travel = 0, settle = 0;
+      for (let k = 0; k < 4 * fps && rag; k++) {
+        tick(fps);
+        for (const p of r.list) { v = Math.max(v, Math.hypot(p.x - p.px, p.y - p.py, p.z - p.pz) / RAG_STEP); h = Math.max(h, p.y); }
+        const Pv = r.pts.pelvis;
+        travel = Math.max(travel, Math.hypot(Pv.x - from.x, Pv.z - from.z));
+        if (Math.hypot(Pv.x - Pv.px, Pv.y - Pv.py, Pv.z - Pv.pz) / RAG_STEP > 0.5) { settle = r.t; }
+      }
+      out.push(`${name} @${fps}: hit at ${from.y.toFixed(2)} m and ${Math.round(P.v * 3.6)} km/h, peak ${v.toFixed(1)} m/s, ${h.toFixed(2)} m high, ${travel.toFixed(1)} m away, settled ${settle.toFixed(2)} s`);
+      worst.v = Math.max(worst.v, v); worst.h = Math.max(worst.h, h); worst.travel = Math.max(worst.travel, travel); worst.settle = Math.max(worst.settle, settle);
+      clearFx(); mode = "pause";
+    }
+  }
+  const ok = worst.h <= TRUCK_HIT_LIMITS.h && worst.travel <= TRUCK_HIT_LIMITS.travel && worst.settle <= TRUCK_HIT_LIMITS.settle;
+  console.log("BOT truckhits\n" + out.join("\n"));
+  console.log(`BOT truckhits worst ${worst.v.toFixed(1)} m/s, ${worst.h.toFixed(2)} m high, ${worst.travel.toFixed(1)} m away, settled ${worst.settle.toFixed(2)} s: ${ok ? "ok" : "TOO WILD"}`);
 }
