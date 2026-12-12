@@ -1,0 +1,147 @@
+{
+  "_howto": "To add a video, paste its YouTube link into \"youtube\" (e.g. \"https://youtu.be/XXXXXXXXXXX\"). Empty means the card shows its \"status\" text instead.",
+  "featured": {
+    "id": "door-zone-dash",
+    "title": "Door Zone Dash",
+    "kind": "Game",
+    "place": "Embarcadero, Gough, Chinatown, Pacific Heights",
+    "blurb": "A bike game on real San Francisco streets scanned by lidar, where a car often has room to pass you only if you ride in the door zone.",
+    "image": "img/door_zone_dash.jpg",
+    "imageAlt": "A cyclist riding down a street made of lidar dots, trees on both sides",
+    "link": "game/",
+    "linkLabel": "Play",
+    "extraLinks": [
+      { "label": "Classic mode", "href": "game/classic.html" },
+      { "label": "First version (v0.1.0)", "href": "game/releases/v0.1.0/" },
+      { "label": "Code", "href": "https://github.com/DamaKubu/sf-lidar/tree/main/game" }
+    ]
+  },
+  "projects": [
+    {
+      "id": "paint-your-wall",
+      "title": "Paint your wall",
+      "kind": "Browser toy",
+      "place": "Balmy Alley",
+      "blurb": "Paint a spot on the alley's wall, then slide through twenty years and watch it fade by the sun it really gets.",
+      "image": "",
+      "imageAlt": "",
+      "link": "paint/",
+      "linkLabel": "Open the toy",
+      "extraLinks": [
+        { "label": "How it works", "href": "https://github.com/DamaKubu/sf-lidar/blob/main/paint/README.md" }
+      ],
+      "youtube": "",
+      "status": "",
+      "balmy": true
+    },
+    {
+      "id": "which-wall-fades-first",
+      "title": "Which wall fades first",
+      "kind": "Poster and video",
+      "place": "Balmy Alley",
+      "blurb": "A year of UV-weighted sunlight on every wall of the alley, unfolded at true scale, and the ten stretches that get the most.",
+      "image": "img/which_wall_fades_first_card.jpg",
+      "imageAlt": "Both alley walls unfolded as long heat-map strips, brighter where more sun lands",
+      "link": "img/which_wall_fades_first_poster.jpg",
+      "linkLabel": "Poster",
+      "extraLinks": [
+        { "label": "Full size PNG", "href": "img/full/which_wall_fades_first_poster.png" }
+      ],
+      "youtube": "",
+      "status": "Video coming",
+      "balmy": true
+    },
+    {
+      "id": "sky-over-the-alley",
+      "title": "Sky over the alley",
+      "kind": "Poster and video",
+      "place": "Balmy Alley",
+      "blurb": "How much open sky each spot sees, next to its hours of direct sun: where weathering is harshest and where corners stay damp.",
+      "image": "img/sky_over_the_alley_card.jpg",
+      "imageAlt": "The alley seen from above with both walls folded flat, coloured by sky openness",
+      "link": "img/sky_over_the_alley_poster.jpg",
+      "linkLabel": "Poster",
+      "extraLinks": [
+        { "label": "Full size PNG", "href": "img/full/sky_over_the_alley_poster.png" }
+      ],
+      "youtube": "",
+      "status": "Video coming",
+      "balmy": true
+    },
+    {
+      "id": "sun-on-the-walls",
+      "title": "Sun on the Balmy walls",
+      "kind": "Video",
+      "place": "Balmy Alley",
+      "blurb": "A drive-through of the alley, then a year of direct sun with real shadows on every wall.",
+      "image": "img/sun_on_the_walls_card.jpg",
+      "imageAlt": "Both alley walls unfolded, painted with invented geometric stand-in murals",
+      "link": "",
+      "linkLabel": "",
+      "extraLinks": [],
+      "youtube": "",
+      "status": "Video coming",
+      "balmy": true
+    },
+    {
+      "id": "a-year-of-shadows",
+      "title": "A year of shadows",
+      "kind": "Video",
+      "place": "Balmy Alley",
+      "blurb": "Shadows sweeping across the alley through a whole year.",
+      "image": "",
+      "imageAlt": "",
+      "link": "",
+      "linkLabel": "",
+      "extraLinks": [],
+      "youtube": "",
+      "status": "Coming soon",
+      "balmy": true
+    },
+    {
+      "id": "chinatown-street-scan",
+      "title": "Chinatown street scan",
+      "kind": "Video",
+      "place": "Jackson Street, Chinatown",
+      "blurb": "About a third of the sidewalk is narrower than the city's 1.8 m goal, and most of the street allows a legal bike pass only in the door zone.",
+      "image": "img/chinatown_street_scan_card.jpg",
+      "imageAlt": "A long street of lidar dots seen from above",
+      "link": "",
+      "linkLabel": "",
+      "extraLinks": [],
+      "youtube": "https://youtu.be/zSBjEahR7bM",
+      "status": "",
+      "balmy": false
+    },
+    {
+      "id": "how-a-laser-sees-glass",
+      "title": "How a laser sees glass",
+      "kind": "Video",
+      "place": "Pacific Heights",
+      "blurb": "With two echoes per pulse, the lidar finds the shop window itself and sees metres past it.",
+      "image": "img/laser_sees_glass_card.jpg",
+      "imageAlt": "A shopfront seen from above: wall, glass pane and the second echo behind it",
+      "link": "",
+      "linkLabel": "",
+      "extraLinks": [],
+      "youtube": "https://youtu.be/zH_iSq3yxXw",
+      "status": "",
+      "balmy": false
+    },
+    {
+      "id": "glass-and-birds",
+      "title": "Glass and birds",
+      "kind": "Video",
+      "place": "Pacific Heights",
+      "blurb": "Which street facades have panes large enough to count as a bird hazard.",
+      "image": "img/glass_and_birds_card.jpg",
+      "imageAlt": "A map of facades with the large glass stretches marked in yellow",
+      "link": "",
+      "linkLabel": "",
+      "extraLinks": [],
+      "youtube": "https://youtu.be/YYbbX7ZKWl4",
+      "status": "",
+      "balmy": false
+    }
+  ]
+}
