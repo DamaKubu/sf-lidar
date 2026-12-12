@@ -311,10 +311,10 @@ async function runBot(ticks) {
     if (P.lane === 2 && passerSoon && P.t >= 1 && !threat(1)) moveLane(-1);
     const t = threat(P.lane);
     if (t && P.t >= 1) {
-      if (["cones", "boxes", "bin", "barrier", "person"].includes(t.kind) && t.s - P.s < 1.5 + P.v * 0.12) input.jump = 1;
-      else if (["car", "slow"].includes(t.kind) && t.s - P.s < 1.5 + P.v * 0.18) input.jump = 1;
-      else if (t.kind === "door" && t.s - P.s < 1.5 + P.v * 0.2) input.jump = 1;
-      else if (t.kind === "truck" && P.y > 1.2 && !P.air && t.s - P.s < 1.5 + P.v * 0.15) input.jump = 1;   // car roof -> truck roof
+      if (["cones", "boxes", "bin", "barrier", "person"].includes(t.kind) && t.s - P.s < 1.5 + P.v * 0.1) input.jump = 1;
+      else if (["car", "slow"].includes(t.kind) && t.s - P.s < 1.5 + P.v * 0.14) input.jump = 1;
+      else if (t.kind === "door" && t.s - P.s < 1.5 + P.v * 0.16) input.jump = 1;
+      else if (t.kind === "truck" && P.y > 1.2 && !P.air && t.s - P.s < 1.5 + P.v * 0.12) input.jump = 1;   // car roof -> truck roof
       else if (t.kind === "van" || t.kind === "truck") { for (const l of [0, 1, 2]) if (l !== P.lane && !threat(l) && !(l === 2 && passerSoon)) { moveLane(l - P.lane > 0 ? 1 : -1); break; } }
     }
     update(1 / 30); updateFx(1 / 30); updateCamera(1 / 30);

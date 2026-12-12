@@ -106,7 +106,8 @@ The start card has a Practice row that drops you straight into one situation: Ca
 Practice runs use the Rev8 blocks, starting on Jackson St, and their scores don't count.
 
 Test hooks (add to the URL): `#bot` (the game plays itself and logs), `#lanes`, `#surf`, `#roof`, `#side`, `#keys`,
-`#rag60card`, `#finale` (straight to the finale). `classic.html` is the earlier, slower game mode.
+`#rag60card`, `#finale` (straight to the finale), `#crashcount` (crash, replay, Retry and Next level in each camera: one bike in view
+at every step). `classic.html` is the earlier, slower game mode.
 
 ## Files
 
