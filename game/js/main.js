@@ -174,7 +174,7 @@ function frame(now) {
   paintLoading();
   dotsTickT += dt;
   if (dotsTickT > DOTS_TICK) { dotsTickT = 0; tendDots(); }
-  updateDotScale(); updateAuto(dt);
+  updateDotScale(); updateAuto(dt); updateAtmos(dt); cullDots();
   drawCoins();
   if (P) { updateGuide(); }
   updateGhost();

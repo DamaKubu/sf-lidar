@@ -1,6 +1,11 @@
 // physics: the rider each step (lanes, jumps, roofs, surfing, sidewalk), collisions, crashes and the ragdoll
 "use strict";
 
+// the rider rides, not runs: the pedals turn at a cyclist's cadence (by speed, never over 90 rpm) and stop while you freewheel (in the
+// air, on a roof, just after a landing); the bike points where it's going in a lane change and leans into it; a landing is a soft squash, no wobble
+const CADENCE_PER_MS = 0.16, CADENCE_MAX = 1.5, COAST_AFTER_LAND = 0.45, ON_ROOF_Y = 0.3;   // pedal turns a second per m/s; at most; seconds
+const STEER_YAW = 0.28, STEER_RATE = 10, LEAN_MAX = 0.3, LEAN_PER_MS = 0.04, LEAN_RATE = 10;   // radians; easing rates
+
 // ---------------------------------------------------------------- the run
 function update(dt) {
   runT += dt;
@@ -200,7 +205,7 @@ function update(dt) {
   setText("vCoins", P.coins); setText("vScore", Math.floor(P.dist + P.coins * 10)); setText("vSpeed", Math.round(P.v * 3.6));
   const here = blockAt(P.s);
   if (here && here !== P.block) {
-    if (P.block && look === "auto") { autoNext(); }   // Auto: each new block gets the next layer
+    if (look === "auto") { autoTo(atmosOf(here.d.li).layer); }   // Auto: each street shows its own layer
     P.block = here; showBlock(here);
   }
   music.tempo = 118 + Math.min(40, runT * 0.6);
@@ -300,17 +305,23 @@ function hopOff(c) {   // the ride is over: a little hop off the back, and the d
 function poseRider(dt, prevX) {
   const vx = (P.x - prevX) / Math.max(dt, 1e-4);
   if (run.free) { freeLean(); }
-  else { P.lean += (Math.max(-0.3, Math.min(0.3, -vx * 0.04)) - P.lean) * smooth(dt, 14); }
+  else {
+    const heading = Math.max(-STEER_YAW, Math.min(STEER_YAW, -Math.atan2(vx, Math.max(1, P.v))));
+    P.yaw += (heading - P.yaw) * smooth(dt, STEER_RATE);
+    P.lean += (Math.max(-LEAN_MAX, Math.min(LEAN_MAX, -vx * LEAN_PER_MS)) - P.lean) * smooth(dt, LEAN_RATE);
+  }
   P.pitch += ((P.air ? Math.max(-0.25, Math.min(0.22, P.vy * 0.025)) : 0) - P.pitch) * smooth(dt, 10);
   P.yOff *= Math.exp(-dt * 14);
   P.sqT += dt;
-  const sq = P.sqA * Math.exp(-P.sqT * 8) * Math.cos(P.sqT * 22);   // squash on landing, stretch on take-off, a little wobble
+  const coasting = P.air || P.sqT < COAST_AFTER_LAND || P.y > ON_ROOF_Y || (run.free && (!freePedalling() || freeBraking()));
+  if (!coasting) { P.crank += Math.min(CADENCE_MAX, P.v * CADENCE_PER_MS) * 2 * Math.PI * dt; }
+  const sq = P.sqA * Math.exp(-P.sqT * 8);   // squash on landing, stretch on take-off
   rider.position.set(P.x, P.y + P.yOff, -(P.s - 0.75));
   rider.rotation.set(P.pitch, P.yaw, P.lean);
   rider.scale.set(0.85 * (1 + sq * 0.15), 0.85 * (1 - sq * 0.3), 0.85 * (1 + sq * 0.15));
   const u = rider.userData, spin = P.s / (BIKE.r * 0.85);
   for (const w of u.wheels) { w.rotation.x = -spin; }
-  poseLegs(u, -spin * 0.45, hurt("leg"));   // in a cast: the other leg does the work
+  poseLegs(u, -P.crank, hurt("leg"));   // in a cast: the other leg does the work
   for (const m of u.armR) { m.visible = !hurt("arm") && (bodyShown || m !== u.armR[0]); }   // in POV only the hands show, on the bars
   rider.visible = P.hurtT <= 0 || Math.floor(P.hurtT * 12) % 2 === 0;
 }
@@ -324,6 +335,11 @@ function sprite(text, colour) {
   g.font = "800 96px 'Bricolage Grotesque', Impact, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.translate(256, 82); g.rotate(-0.08);
   g.lineJoin = "round"; g.lineWidth = 18; g.strokeStyle = "#1a0b03"; g.strokeText(text, 0, 0); g.fillStyle = colour; g.fillText(text, 0, 0);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); sp.renderOrder = 20; return sp;
+}
+function dropSprites(m) {   // a word or a star is done with: free its picture on the GPU (each one is a new texture)
+  m.traverse((x) => {
+    if (x.isSprite) { x.material.map.dispose(); x.material.dispose(); }
+  });
 }
 const SMASH = new Set(["cones", "boxes"]);
 function smash(o) {   // ride straight through: it goes BOOM, the bits fly, you lose a few coins and a little speed
@@ -636,7 +652,7 @@ function crash(o) {
 }
 function updateFx(dt) {
   if (rag) stepRagdoll(rag, dt);
-  fx = fx.filter((f) => { if (f.life === undefined) return true; f.life -= dt; if (f.life > 0) return true; scene.remove(f.m); return false; });
+  fx = fx.filter((f) => { if (f.life === undefined) return true; f.life -= dt; if (f.life > 0) return true; scene.remove(f.m); dropSprites(f.m); return false; });
   for (const f of fx) {
     if (f.word) {
       f.t += dt; const p = Math.min(1, f.t / 0.14); f.m.scale.set(3.6 * p, 1.12 * p, 1); f.m.position.y += dt * 0.6;
@@ -647,7 +663,7 @@ function updateFx(dt) {
     if (f.m.position.y < f.g) { f.m.position.y = f.g; f.v.y = Math.abs(f.v.y) * 0.4; f.v.x *= 0.6; f.v.z *= 0.6; f.w.multiplyScalar(0.55); }
   }
 }
-function clearFx() { for (const f of fx) scene.remove(f.m); fx = []; clearRag(); }
+function clearFx() { for (const f of fx) { scene.remove(f.m); dropSprites(f.m); } fx = []; clearRag(); }
 
 const STYLE_NAMES = [[0, "A polite tip-over"], [60, "Solid faceplant"], [120, "Textbook yard sale"], [180, "Beautiful disaster"], [260, "Interpretive dance"], [340, "A masterpiece of pain"]];
 function judgeCrash() {

@@ -1,6 +1,8 @@
 // ui: status panel and messages, block labels, the debrief card, looks and settings, the menu and practice row
 "use strict";
 
+const TITLE_MS = 2400;   // how long a street's title card stays as you ride in
+
 function updateRoom(dt) {   // the status panel: scanned free width where you are against the 4.55 m a legal pass needs, a car behind you, the street-sense multiplier
   const here = passAt(P.s);
   if ($("room").hidden) { $("room").hidden = false; $("roomNeed").style.left = (100 * PASS_NEED / ROOM_BAR_MAX) + "%"; }
@@ -11,7 +13,7 @@ function updateRoom(dt) {   // the status panel: scanned free width where you ar
   }
   setText("roomText", word);
   setText("roomFree", here ? free.toFixed(1) + " m" : "");
-  $("roomBar").style.width = Math.min(100, 100 * free / ROOM_BAR_MAX).toFixed(0) + "%";
+  setWidth("roomBar", Math.min(100, 100 * free / ROOM_BAR_MAX).toFixed(0) + "%");
   const className = "status " + colour;
   if ($("room").className !== className) { $("room").className = className; }
   let pressure = 0, waiting = false;
@@ -21,7 +23,7 @@ function updateRoom(dt) {   // the status panel: scanned free width where you ar
   let warn = "";
   if (P.warn > 0) { warn = waiting ? "▲ car waiting" : "▲ car behind"; }
   setText("warnText", warn);
-  $("pressureBar").style.width = waiting ? Math.round(pressure * 60) + "px" : "0";
+  setWidth("pressureBar", waiting ? Math.round(pressure * 60) + "px" : "0px");
   $("warn").classList.toggle("hot", P.warn === 2);
   setText("sense", P.sense > 1 ? `street sense ×${P.sense}` : "");
   const extra = warn !== "" || P.sense > 1;
@@ -38,7 +40,7 @@ function updateEvent() {   // one pill above the status panel: riding a car's ro
   const className = "event " + kind;
   if ($("event").className !== className) { $("event").className = className; }
   if ($("eventMeter").hidden !== (bar < 0)) { $("eventMeter").hidden = bar < 0; }
-  if (bar >= 0) { $("eventBar").style.width = Math.max(0, 100 * bar).toFixed(1) + "%"; }
+  if (bar >= 0) { setWidth("eventBar", Math.max(0, 100 * bar).toFixed(1) + "%"); }
 }
 function roomLine() {   // one line for the end card, from the blocks actually ridden
   const total = P.room[0] + P.room[1] + P.room[2];
@@ -47,6 +49,7 @@ function roomLine() {   // one line for the end card, from the blocks actually r
   return `<p class="roomline">You rode ${Math.round(total)} m of scanned street. A car could legally pass you outside the door zone on ${pc(0)}% of it, only in the door zone on ${pc(1)}%, and not at all on ${pc(2)}% (from our street measurements).</p>`;
 }
 function setText(id, v) { const el = $(id), t = String(v); if (el.textContent !== t) { el.textContent = t; } }
+function setWidth(id, v) { const el = $(id); if (el.style.width !== v) { el.style.width = v; } }   // only when it changes: no style work on a frame where nothing moved
 let whereTimer = 0;
 function showBlock(q) {   // a small label as you ride into each scanned block; in Auto it also names the layer the dots just changed to
   const parts = q.d.level.name.split(" · ");
@@ -60,12 +63,24 @@ function showBlock(q) {   // a small label as you ride into each scanned block; 
   setText("whereCars", carsLine(q.d.level));
   $("where").classList.add("show");
   clearTimeout(whereTimer); whereTimer = setTimeout(() => $("where").classList.remove("show"), 3600);
+  showTitle(q, street);
 }
+let titleTimer = 0;
+function showTitle(q, street) {   // the street's name and its light, big, for a moment as you ride in
+  let head = "block " + (q.k + 1);
+  if (run && run.kind === "level" && q.k === 0) { head = "level " + (run.level + 1); }
+  setText("titleN", head);
+  setText("titleStreet", street.replace(" (one-way)", ""));
+  setText("titleMood", atmosOf(q.d.li).name);
+  $("titleCard").classList.add("show");
+  clearTimeout(titleTimer); titleTimer = setTimeout(() => $("titleCard").classList.remove("show"), TITLE_MS);
+}
+function hideTitle() { clearTimeout(titleTimer); $("titleCard").classList.remove("show"); }
 function carsLine(level) {   // the street's measured traffic speeds, for the block label
   const range = streetSpeeds(level);
   return `Cars here: typically ${Math.round(range.median)} km/h, fastest 15% over ${Math.round(range.p85)} (${range.how})`;
 }
-function hideBlock() { clearTimeout(whereTimer); $("where").classList.remove("show"); }
+function hideBlock() { clearTimeout(whereTimer); $("where").classList.remove("show"); hideTitle(); }
 
 let popTimer = 0, popWait = 0, popShownAt = 0;
 function popText(text, ms, sub) {   // one message at a time: each stays at least POP_MIN, a newer one waits its turn (and replaces any other waiting)
@@ -252,19 +267,15 @@ function nextLook() {   // V: from Auto to the layer after the one showing, then
   const i = LOOKS.findIndex((l) => l[0] === look);
   setLook(LOOKS[(i + 1) % LOOKS.length][0]);
 }
-let autoLayer = "colour", blend = null, menuCycleT = 0;
-function autoNext() {   // Auto: crossfade to the next coloured layer
-  const i = (LAYERS_SHOWN.indexOf(autoLayer) + 1) % LAYERS_SHOWN.length;
+let autoLayer = "colour", blend = null;
+function autoTo(layer) {   // Auto: crossfade to the layer this street shows
+  if (layer === autoLayer) { return; }
+  const i = LAYERS_SHOWN.indexOf(layer);
   blend = { from: LAYERS_SHOWN.indexOf(autoLayer), t: 0 };
-  autoLayer = LAYERS_SHOWN[i];
+  autoLayer = layer;
   DOT_SHARED.uLayer.value = blend.from; DOT_SHARED.uLayerB.value = i; DOT_SHARED.uBlend.value = 0;
-  if (mode === "menu") { showLook(); }   // while riding, the block label names it
 }
 function updateAuto(dt) {
-  if (look === "auto" && mode === "menu") {
-    menuCycleT += dt;
-    if (menuCycleT > MENU_CYCLE) { menuCycleT = 0; autoNext(); }
-  }
   if (!blend) { return; }
   blend.t += dt / BLEND_TIME;
   DOT_SHARED.uBlend.value = Math.min(1, blend.t * blend.t * (3 - 2 * blend.t));

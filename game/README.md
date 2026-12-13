@@ -100,9 +100,13 @@ view wobbles), and resets the street-sense multiplier. The next one, a head-on i
 
 ## Settings
 
-- **Look:** Auto (default: a new layer every block, starting with colour), Colour (the Rev8 sensor's own colour; on the
+- **Look:** Auto (default: each street in its own light, below), Colour (the Rev8 sensor's own colour; on the
   OS1-128 blocks, near-IR and reflectivity shaded and tinted by what each point is), Reflectivity, Near-IR photo,
-  Height, Drawn street (the low-poly model built from the scan).
+  Height, Drawn street (the low-poly model built from the scan). Auto, Colour and Drawn street show each street in its
+  own light: its own sky, fog, light on the cars and grade of the scan's colour, with a title card as you ride in.
+  Gough St 1 a grey afternoon, Gough St 2 fog rolling in, The Embarcadero a bright bay morning, Jackson St 1 evening
+  light, Jackson St 2 after dark (in reflectivity, so signs and plates glow), the Pacific Heights blocks a golden
+  afternoon and a green morning in turn. Reflectivity, Near-IR photo and Height show the sensor's layers on black.
 - **Camera:** Behind (default), Chase, POV (bars, gloves and a mirror that shows the car behind).
 - **Quality:** Auto (low on phones, steps down if a ride stays under 50 fps), High, Low.
 - **Ghost:** on (default) or off. On levels, the daily street and practice, a faint rider shows your best go on the
@@ -157,7 +161,7 @@ mid-turn). `classic.html` is the earlier, slower game mode.
 | `js/core.js` | shared helpers (seeded random, storage), renderer, scene, camera, game-wide constants and state |
 | `js/logger.js` | the play log: frame times, inputs, jumps, events, crashes, errors; Settings → Play log |
 | `js/models.js` | low-poly meshes: bike, rider, vehicles, doors, people, cones, coins |
-| `js/render.js` | lidar dots (shader, looks, quality, streaming), street guide, cameras, crash replay |
+| `js/render.js` | lidar dots (shader, looks, quality, streaming in slices along the street), each street's light, street guide, cameras, crash replay |
 | `js/levels.js` | scanned blocks and lanes, ride orders, level progress and records, daily street, ghost |
 | `js/traffic.js` | obstacle rows, jams, doors, people, cars from behind and oncoming |
 | `js/physics.js` | the rider each step, collisions, crashes, the ragdoll |
