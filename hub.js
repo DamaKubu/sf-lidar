@@ -78,7 +78,7 @@ function card(project, featured) {
 async function main() {
   const res = await fetch("projects.json");
   const data = await res.json();
-  document.getElementById("featured").append(card(data.featured, true));
+  embedVideo(data.video);
   const grid = document.getElementById("projects");
   for (const project of data.projects) {
     grid.append(card(project, false));
