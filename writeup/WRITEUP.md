@@ -48,6 +48,9 @@ streets under 10 m: 50 % have kerb ramps; 10 m and wider: 72–83 %.
 
 **Drone:** 80 cars on 12–16 m streets, median 24 km/h, no width effect (wider minus standard −0.4 km/h [−5.1 to 3.9]).
 
+**Traffic waves:** stop and start ripples ran backward at a Gough St light at about 18 and 22 km/h (n = 2, 5;
+literature 15–20); reaction about 1.5 s, gaps 1–2 s.
+
 ![SFMTA 2016 survey speeds against width, with our three drives](img/width_vs_speed.png)
 
 ![Car speeds seen from the Rev8 drone over Pacific Heights](img/drone_speed_by_street.png)
@@ -61,7 +64,7 @@ streets under 10 m: 50 % have kerb ramps; 10 m and wider: 72–83 %.
   injury rates partly measure use.
 - Kerb ramps could not be counted from the lidar; ramp figures are the city's inventory.
 - The drone sees cars only. Bikes and people are too small to track.
-- A check of stop-and-go waves is still running.
+- Traffic waves: tiny samples (n = 2–5), and no true phantom jam in these recordings.
 
 ## On the site
 
