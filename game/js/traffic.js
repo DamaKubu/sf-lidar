@@ -4,11 +4,12 @@
 // ---------------------------------------------------------------- patterns: one row every gap metres; never all three lanes shut
 const BLOCKING = new Set(["van", "truck"]);
 const PLAN_V = 4;   // place things as if you ride at least this fast (a free ride can stand still)
+const Z85 = 1.0364;   // a speed is drawn log-normal through the median and the 85th percentile
 function streetSpeeds(level) { return STREET_SPEEDS[level.recording] || NEARBY_SPEEDS; }
 function streetSpeed(s, cap) {   // a moving car's speed (m/s) drawn from what was measured on the street at s: around the median, a tail past the 85th percentile
   const q = blockAt(s) || segs[0], range = streetSpeeds(q.d.level);
   const z = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
-  const v = range[0] * Math.pow(range[1] / range[0], z / Z85) / 3.6;
+  const v = range.median * Math.pow(range.p85 / range.median, z / Z85) / 3.6;
   return Math.max(CAR_V_MIN, Math.min(cap, v));
 }
 function weighted(list) { let t = 0; for (const [, w] of list) t += w; let r = rand() * t; for (const [k, w] of list) { r -= w; if (r <= 0) return k; } return list[0][0]; }
@@ -252,8 +253,8 @@ function driveOncoming(o, dt) {   // an oncoming car: follows the one ahead of i
 }
 function spawnOncoming() {   // a platoon of 2-5 cars a couple of seconds apart, then a gap
   const n = ONCOMING_PLATOON[0] + Math.floor(rand() * (ONCOMING_PLATOON[1] - ONCOMING_PLATOON[0] + 1));
-  const v0 = streetSpeed(P.s + 170, ONCOMING_CAP);
   let s = P.s + 170, t = 0;
+  const v0 = streetSpeed(s, ONCOMING_CAP);
   for (let k = 0; k < n; k++) {
     const bus = rand() < 0.08, mesh = makeVehicle(bus ? "bus" : pick(CAR_KINDS), pick(CAR_COLOURS)), len = bus ? 12 : 4.5;
     mesh.rotation.y = Math.PI; mesh.userData.oncoming = true; scene.add(mesh);

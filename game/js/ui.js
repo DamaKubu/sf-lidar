@@ -62,8 +62,8 @@ function showBlock(q) {   // a small label as you ride into each scanned block; 
   clearTimeout(whereTimer); whereTimer = setTimeout(() => $("where").classList.remove("show"), 3600);
 }
 function carsLine(level) {   // the street's measured traffic speeds, for the block label
-  const range = streetSpeeds(level), how = STREET_SPEEDS[level.recording] ? "measured by lidar" : "drone, nearby streets";
-  return `Cars here: typically ${Math.round(range[0])} km/h, fastest 15% over ${Math.round(range[1])} (${how})`;
+  const range = streetSpeeds(level);
+  return `Cars here: typically ${Math.round(range.median)} km/h, fastest 15% over ${Math.round(range.p85)} (${range.how})`;
 }
 function hideBlock() { clearTimeout(whereTimer); $("where").classList.remove("show"); }
 
