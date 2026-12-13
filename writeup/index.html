@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every street picks who it's for: write-up</title>
+<meta name="description" content="One-page write-up of a lidar study of three San Francisco streets: room to pass a cyclist, car speeds, sidewalks and kerb ramps.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --text: #1b1d20;
+  --muted: #5a6168;
+  --line: #d9dde1;
+  --accent: #c8461a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+}
+
+.back {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1 {
+  margin: 0 0 2px;
+  font-size: 1.7rem;
+  line-height: 1.15;
+}
+
+.sub {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+h2 {
+  margin: 16px 0 4px;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+
+p,
+ul {
+  margin: 0 0 6px;
+}
+
+ul {
+  padding-left: 1.1em;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 4px 0 6px;
+}
+
+th,
+td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-weight: 600;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+figure {
+  margin: 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figcaption {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .charts,
+  .cols {
+    grid-template-columns: 1fr;
+  }
+
+  table {
+    font-size: 0.78rem;
+  }
+}
+
+@page {
+  size: auto;
+  margin: 9mm 10mm;
+}
+
+@media print {
+  body {
+    font-size: 7.9pt;
+    line-height: 1.28;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .back {
+    display: none;
+  }
+
+  h1 {
+    font-size: 14pt;
+  }
+
+  .sub {
+    margin-bottom: 4px;
+  }
+
+  h2 {
+    margin: 5px 0 1px;
+    font-size: 7.8pt;
+  }
+
+  p,
+  ul {
+    margin-bottom: 2px;
+  }
+
+  table {
+    font-size: 7.5pt;
+    margin: 2px 0;
+  }
+
+  th,
+  td {
+    padding: 1px 4px;
+  }
+
+  .charts {
+    gap: 8px;
+    margin: 3px 0;
+  }
+
+  figure img {
+    height: 37mm;
+    width: auto;
+    max-width: 100%;
+  }
+
+  figcaption {
+    font-size: 6.6pt;
+  }
+
+  .small {
+    font-size: 7.1pt;
+  }
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+<p class="back"><a href="../">← Full project page</a> · <a href="../video/">Video and script</a> · <a href="WRITEUP.md">Markdown copy</a></p>
+
+<h1>Every street picks who it's for</h1>
+<p class="sub">Room to pass, car speeds and sidewalks on three San Francisco streets, from Ouster Rev8 lidar. An entry for the Ouster Rev8 challenge.</p>
+
+<h2>Question and argument</h2>
+<p>Who is a street built for? I measured three streets from Ouster's public Rev8 recordings and checked the pattern against city data. Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I scanned works for everyone.</p>
+
+<div class="cols">
+<div>
+<h2>Rev8 data used</h2>
+<ul>
+<li>Car drives, OS1MAX-080-256U, native RGB: <b>chinatown</b> (Jackson St), <b>gough_drive</b>, <b>embarcadero</b>, <b>traffic_cops</b> (a signalised intersection, counts only).</li>
+<li>Drone, OS-1-MAX-256-RGB: <b>hilltop_drone</b>, 404 s over Pacific Heights.</li>
+<li>Ouster public sample data. I did not record it. The game's extra Pacific Heights levels use an older OS1-128 drive; that is not part of the findings.</li>
+</ul>
+</div>
+<div>
+<h2>Method in brief</h2>
+<ul>
+<li>SLAM maps of each drive (Ouster SDK). Kerbs and parked cars found in the map; free width every 0.5 m.</li>
+<li>Room to pass: 4.55 m = car 1.85 + 3 ft gap 0.91 + rider 0.79 + door 1.0 (California 3-foot law).</li>
+<li>Moving objects: changed voxels, clusters, a tracker; the car's own motion removed with SLAM poses.</li>
+<li>Sidewalk clear width from kerb to building front, moving people removed.</li>
+<li>Drone: cars tracked from above and matched to streets. DataSF: street width, 2016 speed survey, injury crashes, kerb ramps, joined per street segment.</li>
+</ul>
+</div>
+</div>
+
+<h2>Key findings</h2>
+<table>
+<thead>
+<tr><th></th><th>Jackson St (Chinatown)</th><th>Gough St</th><th>The Embarcadero</th></tr>
+</thead>
+<tbody>
+<tr><td>Kerb to kerb (lidar)</td><td>9.9 m</td><td>17.0 m</td><td>14.8 m (one side of a divided street)</td></tr>
+<tr><td>Room to pass outside the door zone</td><td>33.5 % (only in the door zone: 66.5 %)</td><td>100 %</td><td>100 %</td></tr>
+<tr><td>Recording car, median / max</td><td>13.5 / 24 km/h</td><td>25 / 32 km/h</td><td>24 / 47 km/h</td></tr>
+<tr><td>Other cars along the street, median</td><td>7 km/h (n = 8, queue)</td><td>22–25 km/h (n = 7–14)</td><td>too few (n = 5)</td></tr>
+<tr><td>City speed survey (2016)</td><td>none</td><td>43 km/h</td><td>50 km/h</td></tr>
+<tr><td>People walking, per minute</td><td>24.5</td><td>1.3</td><td>2.9</td></tr>
+<tr><td>Sidewalk under 1.8 m clear</td><td>about 30 %</td><td>27–42 % (partly measured)</td><td>not verified</td></tr>
+<tr><td>Corners with kerb ramps (city data)</td><td>54 %</td><td>84 %</td><td>86 %</td></tr>
+<tr><td>On the High Injury Network</td><td>all of it</td><td>77 %</td><td>none</td></tr>
+</tbody>
+</table>
+<p><b>Citywide</b> (200 survey sites): measured speed rises 3.1 km/h per 3 m of width [2.6–3.7], 2.1 after limit and street-type controls; median 34 km/h under 10 m, 44 km/h over 20 m, posted limit 25 mph in every width band. Corners on streets under 10 m: 50 % have kerb ramps; 10 m and wider: 72–83 %. <b>Drone:</b> 80 cars on 12–16 m streets, median 24 km/h, no width effect (wider minus standard −0.4 km/h [−5.1 to 3.9]).</p>
+
+<div class="charts">
+<figure>
+<img src="img/width_vs_speed.png" alt="Scatter plot: measured speed at 200 San Francisco survey sites rises with kerb-to-kerb width. The three Rev8 drives sit below the trend.">
+<figcaption>SFMTA 2016 survey speeds against width (DataSF), with our three drives. Our points are one driver's median, queues included.</figcaption>
+</figure>
+<figure>
+<img src="img/drone_speed_by_street.png" alt="Dot plot of car speeds per street from the drone. Medians sit between 19 and 30 km/h with no split between wider and standard streets.">
+<figcaption>Car speeds seen from the Rev8 drone over Pacific Heights. Wider and standard streets look the same.</figcaption>
+</figure>
+</div>
+
+<div class="cols">
+<div>
+<h2>Limits</h2>
+<ul>
+<li>Three drives, one driver. Width is mixed up with signals, time of day and street type. It shows a pattern; it doesn't prove one.</li>
+<li>Few tracked cars per street, ±2–3 km/h each. The tracker misses cars driving alongside.</li>
+<li>City widths are 2014 estimates (1–2 m narrower than lidar); the speed survey is from 2016; no traffic counts, so injury rates partly measure use.</li>
+<li>Kerb ramps could not be counted from the lidar; ramp figures are the city's inventory.</li>
+<li>The drone sees cars only. Bikes and people are too small to track.</li>
+<li>A check of stop-and-go waves is still running.</li>
+</ul>
+</div>
+<div>
+<h2>On the site</h2>
+<ul>
+<li><b>Door Zone Dash</b>, a bike game on the scanned blocks. Its finale: a legal pass fits outside the door zone on 70 % of the ride, only in the door zone on 30 %, nowhere on 0 %. From v0.20.0 the cars drive at the speeds measured on each street.</li>
+<li>A 3-minute video and its script.</li>
+<li>Site: damakubu.github.io/sf-lidar · Code: github.com/DamaKubu/sf-lidar</li>
+</ul>
+</div>
+</div>
+
+<h2>Credits</h2>
+<div class="small">
+<p><b>Lidar:</b> Ouster public sample data (CC BY-NC-SA), recorded by Ouster. <b>Outside data:</b> DataSF (PDDL): streets, speed limits, 2016 speed survey, injury crashes 2017–2025, High Injury Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials.</p>
+<p><b>Libraries:</b> Ouster SDK and ouster-cli (SLAM), NumPy, SciPy, pandas, Open3D, Numba, Matplotlib, Pillow, imageio-ffmpeg, requests. Game: three.js r128, Google Fonts (Bricolage Grotesque, IBM Plex Mono).</p>
+<p><b>Ideas:</b> design speed and "stroads", from the YouTube channel Not Just Bikes. Fitzpatrick et al., TRR 1751 (lane width and speed); Potts, Harwood &amp; Richard 2007 (narrow urban lanes and crashes).</p>
+<p><b>AI tools:</b> I used Claude (Anthropic) a lot: for the analysis code, the game code, the charts and drafts of this text. I chose the questions, directed the work and checked the results.</p>
+</div>
+</main>
+</body>
+</html>

@@ -1,5 +1,9 @@
 {
-  "_howto": "To add a video, paste its YouTube link into \"youtube\" (e.g. \"https://youtu.be/XXXXXXXXXXX\"). Empty means the card shows its \"status\" text instead.",
+  "_howto": "To add a video, paste its YouTube link into \"youtube\" (e.g. \"https://youtu.be/XXXXXXXXXXX\"). Empty means the card shows its \"status\" text instead. The main video at the top of the page and on video/ is \"video\".\"youtube\"; empty shows the in-progress box.",
+  "video": {
+    "title": "Every street picks who it's for",
+    "youtube": ""
+  },
   "featured": {
     "id": "door-zone-dash",
     "title": "Door Zone Dash",
