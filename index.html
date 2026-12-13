@@ -13,7 +13,7 @@
   <p class="eyebrow">San Francisco from lidar · Ouster Rev8 challenge entry</p>
   <h1>Every street picks who it's for</h1>
   <p class="lead">Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. Width alone doesn't slow cars; friction does: parked cars, people, queues. No street I scanned works for everyone.</p>
-  <p class="toc"><a href="#video">Video</a> · <a href="#game">Game</a> · <a href="#findings">Findings</a> · <a href="#waves">Traffic waves</a> · <a href="#method">Method</a> · <a href="#limits">Limits</a> · <a href="#credits">Write-up and credits</a> · <a href="#more">More</a></p>
+  <p class="toc"><a href="#video">Video</a> · <a href="#game">Game</a> · <a href="#findings">Findings</a> · <a href="#waves">Traffic waves</a> · <a href="#method">Method</a> · <a href="#limits">Limits</a> · <a href="#credits">Write-up and credits</a> · <a href="#trees">Street trees</a> · <a href="#more">More</a></p>
 </header>
 
 <main>
@@ -81,10 +81,32 @@
 
   <section id="waves" class="part" aria-labelledby="waves-title">
     <h2 id="waves-title">Traffic waves</h2>
-    <div class="wip">
-      <p class="wip-label">[sorry: still in progress]</p>
-      <p>A check of stop-and-go waves in the Rev8 recordings is still running. Results will go here.</p>
+    <h3>The question</h3>
+    <p>Traffic science describes stop-and-go waves. One driver brakes, the one behind brakes a moment later, and the ripple travels backward through the line of cars, even as the cars move forward. Do the Rev8 recordings show this?</p>
+    <h3>How I measured</h3>
+    <p>On the car drives, the lidar sees the car ahead and the car behind, so I tracked the gaps between three cars at once. From the drone I tracked each car as it crossed the stop line at one junction.</p>
+    <h3>What I found</h3>
+    <ul>
+      <li>At a light on Gough St, the stop travelled backward through the cars at about 18 km/h (n = 2 steps).</li>
+      <li>When the light changed, the start travelled backward at about 22 km/h: each car moved off about 1.2 s after the one ahead (n = 5). The literature says 15–20 km/h.</li>
+      <li>Drivers reacted to the car ahead braking after about 1.5 s (1.1–1.9 s, n = 4).</li>
+      <li>Following gaps were 1–2 s, bumper to bumper (4 drivers).</li>
+    </ul>
+    <div class="charts">
+      <figure>
+        <img src="img/waves/gough_stop_and_go.png" alt="Line chart of three cars on Gough St. The car ahead stops, the recording car stops 1.9 s later, the car behind 1.6 s after that. They move off in the same order." loading="lazy">
+        <figcaption>Gough St: three cars stop and start one after another. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/waves/drone_junction.png" alt="Time-space chart of cars on the westbound approach at Broadway and Divisadero. Each line is one car crossing the stop line, about one every 4 to 8 seconds." loading="lazy">
+        <figcaption>Broadway &amp; Divisadero from the drone: one car leaves the stop line every 4–8 s. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
     </div>
+    <p>From the drone, the Broadway &amp; Divisadero junction looks like an all-way stop. Cars take turns, about one every 6 s on each approach (n = 3), and one leaves every 2.8 s overall.</p>
+    <h3>What it means</h3>
+    <p>The wave is made of ordinary choices. Every driver's gap and reaction time sets the rhythm that cyclists and people walking live inside. Calm driving with bigger gaps damps the waves; short gaps and late braking make them.</p>
+    <h3>Limit</h3>
+    <p>These are tiny samples: examples, not statistics. The recordings have no long lines of dense traffic, so there is no true phantom jam here, only short strings of three cars at lights.</p>
   </section>
 
   <section id="method" class="part" aria-labelledby="method-title">
@@ -127,11 +149,38 @@
     <p class="actions"><a class="button" href="writeup/">One-page write-up</a> <a class="extra" href="writeup/WRITEUP.md">Markdown</a> <a class="extra" href="video/">Video script</a> <a class="extra" href="https://github.com/DamaKubu/sf-lidar">Code on GitHub</a></p>
     <ul class="small">
       <li><b>Lidar:</b> Ouster public sample data (CC BY-NC-SA), recorded by Ouster.</li>
-      <li><b>Outside data:</b> DataSF (PDDL): streets, speed limits, 2016 speed survey, injury crashes 2017–2025, High Injury Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials.</li>
+      <li><b>Outside data:</b> DataSF (PDDL): streets, speed limits, 2016 speed survey, injury crashes 2017–2025, High Injury Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials, Street Tree List, building footprints.</li>
       <li><b>Libraries:</b> Ouster SDK and ouster-cli (SLAM), NumPy, SciPy, pandas, Open3D, Numba, Matplotlib, Pillow, imageio-ffmpeg, requests. Game: three.js r128, Google Fonts.</li>
       <li><b>Ideas:</b> design speed and "stroads", from the YouTube channel Not Just Bikes. Fitzpatrick et al., TRR 1751; Potts, Harwood &amp; Richard 2007.</li>
       <li><b>AI tools:</b> I used Claude (Anthropic) a lot: for the analysis code, the game code, the charts and drafts of the text. I chose the questions, directed the work and checked the results.</li>
     </ul>
+  </section>
+
+  <section id="trees" class="part" aria-labelledby="trees-title">
+    <h2 id="trees-title">Street trees: the city's list and the scan</h2>
+    <h3>The question</h3>
+    <p>San Francisco publishes where its street trees are. Are the trees really where the list puts them?</p>
+    <h3>How I measured</h3>
+    <p>I found the trees in a lidar scan of 4.2 km of Pacific Heights streets, 43 blocks. Then I paired each tree with the nearest point in the city's Street Tree List and measured both against the kerb the lidar found.</p>
+    <h3>What I found</h3>
+    <ul>
+      <li>The list gets the block right. Tree counts per block side agree (Spearman ρ = 0.68, 69 block sides).</li>
+      <li>The exact spot is often wrong. 37 % of the 383 list points are more than 1 m into the roadway (95 % interval 28–44 %).</li>
+      <li>The median list point is 0.8 m into the street. The median tree stands 0.6 m inside the sidewalk. The points fall in the parking lane.</li>
+      <li>The whole list sits about 1.7 m off the scan. After removing that shift, 36 % of points are still in the roadway.</li>
+      <li>At 27 list points the scan saw the spot clearly and found nothing standing there.</li>
+    </ul>
+    <div class="charts">
+      <figure>
+        <img src="img/street_trees_closeup.jpg" alt="Lidar points of a street with tree crowns. An orange dot in the roadway marks where the city's list puts a tree; a line runs 5.9 m to the nearest lidar tree on the sidewalk." loading="lazy">
+        <figcaption>One list point in the roadway, 5.9 m from the nearest unpaired lidar tree. A nearest-neighbour pair, not a verified identity.</figcaption>
+      </figure>
+    </div>
+    <h3>What it means</h3>
+    <p>The city's records say roughly how many trees a block has, but not exactly where they stand. Anyone planning shade, planting or sidewalk work from the map should expect trees to be metres away from their points.</p>
+    <h3>Limit</h3>
+    <p>This is one corridor and one night-time scan, not a random sample of the city. The lidar misses young trees under 2.5 m, and the pairs are nearest neighbours with no species check. The 27 empty spots are leads for a field check, not confirmed removals. This scan is an older Ouster sample (OS1-128), not Rev8, so it is not part of the main findings.</p>
+    <p class="small">Data: Ouster public sample data (CC BY-NC-SA); DataSF Street Tree List and building footprints (PDDL).</p>
   </section>
 
   <section id="more" class="part more" aria-labelledby="more-title">
