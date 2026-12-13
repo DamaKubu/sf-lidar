@@ -2,6 +2,12 @@
 
 Play the latest at https://damakubu.github.io/sf-lidar/game/ and the original at https://damakubu.github.io/sf-lidar/game/releases/v0.1.0/
 
+## Unreleased
+- Cars drive at the speeds measured on each street. Middle-lane and oncoming cars each draw a speed around the street's median, with a tail past its 85th percentile (km/h, median / 85th percentile): Jackson St in Chinatown 13.5 / 21.6, Gough St 25.3 / 28.8, The Embarcadero 24.2 / 41.7, from the Rev8 drives (the recording car's speed while moving); the Pacific Heights levels, an older OS1-128 drive, use 23.6 / 29.7 from the Rev8 hilltop drone over nearby streets (80 cars). Before, middle-lane cars went at 35–60% of your speed and oncoming cars at 34–43 km/h whatever the street.
+- The block label as you ride into a level says so: "Cars here: typically 25 km/h, fastest 15% over 29 (measured by lidar)", or "(drone, nearby streets)" in Pacific Heights.
+- Clamped to keep it playable: a car in your lane stays under 85% of your speed, so you still catch it (this trims the Embarcadero's tail, whose fastest 15% go over 42 km/h, to about 28–32 km/h at level speed; the label keeps the real numbers); oncoming cars go at most 47 km/h and no moving car under 5 km/h. Cars from behind are unchanged: they still have to outrun you. Parked cars and doors are unchanged.
+- The block label wraps its lines on a phone instead of running off the screen.
+
 ## v0.19.0
 - Version B · Free ride, a separate mode on the start card: no lanes, you steer the bike anywhere on your side of the street and up the kerb, pedal (↑) and brake (↓) between 0 and 32 km/h, and lean into turns that are wider the faster you go, with the camera following your heading; on a phone, drag on the lower half to steer, the bike pedals by itself, BRAKE and JUMP buttons, swipe up to jump, tilt steering in Settings. Jumps, roofs, car surfing, doors, cars from behind and room to pass work as before, with the door zone a 1 m band; jumping a person only counts if you clear their head, and clipping it costs street sense and a light crash. The five Rev8 levels and Endless, all open, with their own records.
 

@@ -80,12 +80,12 @@ button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .hint .swipe path { fill: none; }
 .status.glow { box-shadow: 0 0 0 2px var(--gold); }
 .settings .alt { margin: 0; }
-.where { position: fixed; top: calc(var(--top) + 50px); left: 50%; transform: translate(-50%, -6px); pointer-events: none; display: grid; justify-items: center; gap: 1px; max-width: calc(100vw - 28px);
+.where { position: fixed; top: calc(var(--top) + 50px); left: 50%; transform: translate(-50%, -6px); pointer-events: none; display: grid; justify-items: center; gap: 1px; width: max-content; max-width: calc(100vw - 28px);
   background: var(--glass); border-radius: 10px; padding: 5px 14px; white-space: nowrap; opacity: 0; transition: opacity 0.4s, transform 0.4s; }
 .where.show { opacity: 1; transform: translate(-50%, 0); }
 .where small { font: 600 10px var(--mono); color: var(--hot); text-transform: uppercase; letter-spacing: 0.08em; }
 .where b { font: 800 16px var(--display); }
-.where span { font: 500 12px var(--mono); color: var(--dim); }
+.where span { font: 500 12px var(--mono); color: var(--dim); text-align: center; white-space: normal; }
 .note { position: fixed; bottom: calc(var(--bottom) + 116px); left: 50%; transform: translate(-50%, 6px); pointer-events: none; white-space: nowrap;
   background: var(--glass); border-radius: 99px; padding: 6px 14px; font: 500 12px var(--mono); color: var(--dim); opacity: 0; transition: opacity 0.3s, transform 0.3s; }
 .note.show { opacity: 1; transform: translate(-50%, 0); }
@@ -202,7 +202,7 @@ h2 { margin: 0; font-size: 32px; }
 </div>
 <div class="freepad" id="freePad" hidden><button type="button" class="brake" id="freeBrake">BRAKE</button><button type="button" class="jump" id="freeJump">JUMP</button></div>
 <div class="event" id="event" hidden><span id="eventText"></span><i id="eventMeter"><u id="eventBar"></u></i></div>
-<div class="where" id="where" aria-live="polite"><small id="whereN"></small><b id="whereStreet"></b><span id="whereRoom"></span></div>
+<div class="where" id="where" aria-live="polite"><small id="whereN"></small><b id="whereStreet"></b><span id="whereRoom"></span><span id="whereCars"></span></div>
 <div class="note" id="note"><b id="noteName"></b> · <span id="noteWhat"></span></div>
 <div class="loading" id="loading" hidden>loading lidar dots…</div>
 <div class="replay" id="replay" hidden><div class="tag"><span></span>REPLAY <small id="replayHit"></small></div><div class="skip">any key or tap to skip</div></div>

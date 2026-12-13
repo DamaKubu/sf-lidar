@@ -4,6 +4,13 @@
 // ---------------------------------------------------------------- patterns: one row every gap metres; never all three lanes shut
 const BLOCKING = new Set(["van", "truck"]);
 const PLAN_V = 4;   // place things as if you ride at least this fast (a free ride can stand still)
+function streetSpeeds(level) { return STREET_SPEEDS[level.recording] || NEARBY_SPEEDS; }
+function streetSpeed(s, cap) {   // a moving car's speed (m/s) drawn from what was measured on the street at s: around the median, a tail past the 85th percentile
+  const q = blockAt(s) || segs[0], range = streetSpeeds(q.d.level);
+  const z = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+  const v = range[0] * Math.pow(range[1] / range[0], z / Z85) / 3.6;
+  return Math.max(CAR_V_MIN, Math.min(cap, v));
+}
 function weighted(list) { let t = 0; for (const [, w] of list) t += w; let r = rand() * t; for (const [k, w] of list) { r -= w; if (r <= 0) return k; } return list[0][0]; }
 function spawnRow(s) {
   const easy = Math.max(0, 1 - runT / 40);   // the first 40 s are gentler
@@ -129,10 +136,10 @@ function place(kind, lane, s, hinge, opts) {
     const van = kind === "van", type = van ? "van" : pick(kind === "oncoming" ? LOW_CAR_KINDS : CAR_KINDS), colour = pick(CAR_COLOURS);
     const len = CAR_TYPES[type].L, h = CAR_TYPES[type].H, mesh = makeVehicle(type, colour);
     // slow traffic brakes, creeps and pulls away again: its speed swings around base; you meet it about where you'd expect
-    const base = kind === "slow" ? Math.min(SPEED_LIMIT, v * (SLOW_SHARE[0] + rand() * (SLOW_SHARE[1] - SLOW_SHARE[0]))) : 0, phase = rand() * 6.28;
+    const base = kind === "slow" ? streetSpeed(s, v * SLOW_CAP) : 0, phase = rand() * 6.28;
     let speed = 0;
     if (kind === "slow") { speed = base * 0.8; }
-    if (kind === "oncoming") { speed = -(8 + rand() * 4); }
+    if (kind === "oncoming") { speed = -streetSpeed(s, ONCOMING_CAP); }
     const s0 = s - speed * tMeet;   // where it has to start so you meet it at s
     if (kind === "slow" && objs.some((f) => f.lane === lane && !f.speed && f.s + f.len > s0 - len - 3 && f.s < s)) {   // something standing in its way before you'd meet it
       for (let k = 0; k < 6; k++) { addCoin(lane, s + k * 2.2, 0.9); }
@@ -245,7 +252,7 @@ function driveOncoming(o, dt) {   // an oncoming car: follows the one ahead of i
 }
 function spawnOncoming() {   // a platoon of 2-5 cars a couple of seconds apart, then a gap
   const n = ONCOMING_PLATOON[0] + Math.floor(rand() * (ONCOMING_PLATOON[1] - ONCOMING_PLATOON[0] + 1));
-  const v0 = ONCOMING_V[0] + rand() * (ONCOMING_V[1] - ONCOMING_V[0]);
+  const v0 = streetSpeed(P.s + 170, ONCOMING_CAP);
   let s = P.s + 170, t = 0;
   for (let k = 0; k < n; k++) {
     const bus = rand() < 0.08, mesh = makeVehicle(bus ? "bus" : pick(CAR_KINDS), pick(CAR_COLOURS)), len = bus ? 12 : 4.5;

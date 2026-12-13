@@ -57,8 +57,13 @@ function showBlock(q) {   // a small label as you ride into each scanned block; 
   if (q.d.level.street) { street = q.d.level.street + (q.d.level.one_way ? " (one-way)" : ""); }   // the Rev8 blocks have no cross streets
   setText("whereStreet", street);
   setText("whereRoom", `room to pass outside the door zone: ${sideShare(q.d.level)}%`);
+  setText("whereCars", carsLine(q.d.level));
   $("where").classList.add("show");
-  clearTimeout(whereTimer); whereTimer = setTimeout(() => $("where").classList.remove("show"), 2800);
+  clearTimeout(whereTimer); whereTimer = setTimeout(() => $("where").classList.remove("show"), 3600);
+}
+function carsLine(level) {   // the street's measured traffic speeds, for the block label
+  const range = streetSpeeds(level), how = STREET_SPEEDS[level.recording] ? "measured by lidar" : "drone, nearby streets";
+  return `Cars here: typically ${Math.round(range[0])} km/h, fastest 15% over ${Math.round(range[1])} (${how})`;
 }
 function hideBlock() { clearTimeout(whereTimer); $("where").classList.remove("show"); }
 

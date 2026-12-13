@@ -3,7 +3,7 @@
 A fast three-lane bike ride on real San Francisco streets, scanned by lidar. The main ride is five blocks from an
 Ouster OS1 Max (Rev8) sensor, shown in the sensor's own colour: every point carries both depth and colour from the one
 sensor, with no camera to calibrate. Kerbs, parked cars, trees, poles and building fronts are where the scan found them.
-Traffic, opening doors and obstacles are made up.
+Traffic, opening doors and obstacles are made up, but the cars drive at the speeds measured on each street (below).
 
 | Ride | Blocks | Recording (Ouster Studio public sample data) |
 |---|---|---|
@@ -38,7 +38,17 @@ whole-street ones above. The Embarcadero's free width is counted to its median o
   pass), amber (a pass only if you ride in the door zone) or red (no room) for the next 40 m.
 - **The panel at the bottom:** the same word and colour, the free width against the 4.55 m mark, and "▲ car behind"
   when a car comes up behind you ("▲ car waiting" with a bar that fills while it tailgates).
-- **The block label** as you ride into a block: the share of it, on your side, with a legal pass outside the door zone.
+- **The block label** as you ride into a block: the share of it, on your side, with a legal pass outside the door zone,
+  and how fast the cars there drive.
+
+Cars in the middle lane and oncoming cars drive at the speeds measured on that street, in km/h, median and 85th
+percentile: Jackson St in Chinatown (9.9 m kerb to kerb) 13.5 and 21.6, Gough St (17 m) 25.3 and 28.8, The Embarcadero
+(14.8 m, one side) 24.2 and 41.7. These come from the Rev8 drives, the recording car's speed while moving, worked out
+from the lidar. The Pacific Heights levels are an older OS1-128 drive, so they use the cars a Rev8 sensor on a hilltop
+drone saw on nearby streets: 23.6 [20.8–25.7] and 29.7, 80 cars. Each car draws its own speed around the median with a
+tail past the 85th percentile. A car in your lane stays under 85% of your speed so you still catch it, which trims the
+Embarcadero's fast tail; oncoming cars go at most 47 km/h. Cars from behind still have to outrun you, so they keep
+going about 25 km/h faster than you.
 
 Cars from behind read the next 25 m of street, and come more often where it is narrow:
 

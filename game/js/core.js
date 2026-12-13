@@ -69,14 +69,19 @@ const TRUCK_REACH = 1.4;   // jumped or dropped from a car roof and still this h
 const SURF_TIME = 3.5, SURF_COIN_EVERY = 0.5, SURF_X = -0.6;   // riding a car from behind: how long, a coin every half second
 const BEHIND_KEEP = 130;   // keep the street and obstacles this far behind you so the crash replay has them
 // traffic: every car keeps a safe gap with the intelligent driver model (accelerates smoothly, brakes for the car ahead).
-// SF's limit is 25 mph (11 m/s). Middle-lane traffic is held up (35-60% of your speed, never over the limit); oncoming cars come
+// SF's limit is 25 mph (11 m/s). Middle-lane and oncoming cars drive at the speeds measured on that street (below); oncoming cars come
 // in platoons with gaps; each crossing has a signal that stops cars at the block end and lets the queue pull away together;
 // a few middle-lane cars indicate and turn right at the next crossing; oncoming buses stop at a stop.
 const PASS_EXTRA = 7;   // a car from behind wants to be this much faster than you
 const SPEED_LIMIT = 11.2, IDM_A = 1.6, IDM_B = 2.5, IDM_T = 1.2, IDM_S0 = 2.5, IDM_LOOK = 60;
 const SIGNAL_CYCLE = 16, SIGNAL_RED = 6, SIGNAL_OFFSET = 4.1, SIGNAL_LOOK = 45;   // seconds; red part of it; shift per crossing; metres before the line a car starts to stop
-const SLOW_SHARE = [0.35, 0.6], TURN_SHARE = 0.3, TURN_TIME = 2.2, TURN_WIDE = 9, INDICATE_AT = 40;
-const ONCOMING_PLATOON = [2, 5], ONCOMING_HEADWAY = [1.2, 2.0], ONCOMING_GAP = [1.5, 3.5], ONCOMING_V = [9.5, 12];
+const TURN_SHARE = 0.3, TURN_TIME = 2.2, TURN_WIDE = 9, INDICATE_AT = 40;
+const ONCOMING_PLATOON = [2, 5], ONCOMING_HEADWAY = [1.2, 2.0], ONCOMING_GAP = [1.5, 3.5];
+// moving cars on each street, km/h: median and 85th percentile, from the Rev8 lidar drives (the recording car's 1-s speeds while moving);
+// the Pacific Heights blocks are an older OS1-128 drive, so they take the Rev8 hilltop drone's cars on nearby streets (80 cars)
+const STREET_SPEEDS = { "chinatown.osf": [13.5, 21.6], "Drive-on-Gough-Street-Brakelights-Signal-change.osf": [25.3, 28.8], "Traffic-lights-on-Embarcadero.osf": [24.2, 41.7] };
+const NEARBY_SPEEDS = [23.6, 29.7], Z85 = 1.0364;   // a speed is drawn log-normal through the median and the 85th percentile (z of 1.0364)
+const SLOW_CAP = 0.85, ONCOMING_CAP = 13, CAR_V_MIN = 1.5;   // a car in your lane stays below this share of your speed, so you still meet it; oncoming at most 47 km/h; m/s
 const BUS_STOP_AHEAD = [40, 80], BUS_DWELL = 6, TRAFFIC = new Set(["slow", "car", "van", "truck"]);
 // room to pass (from our street measurements): a legal pass needs 4.55 m of free width (car 1.85 + 0.91 gap + rider 0.79 + 1 m door zone).
 // Every half metre of each block carries the scanned free width and a class: 0 a legal pass outside the door zone, 1 only if you ride in it, 2 none.
