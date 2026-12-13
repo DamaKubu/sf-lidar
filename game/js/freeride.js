@@ -236,7 +236,7 @@ function freeReact(o, dt) {   // from updatePerson: the stagger and the hand rub
     return;
   }
   o.mesh.rotation.z = 0; u.armR.rotation.z = 0; u.armR.rotation.x = 0;
-  o.mesh.remove(o.props);
+  o.mesh.remove(o.props); dropSprites(o.props);
 }
 
 // ---------------------------------------------------------------- the camera: behind you along your heading

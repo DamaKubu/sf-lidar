@@ -39,7 +39,7 @@ const scene = new THREE.Scene();
 const SKY = new THREE.Color(0xcfe6ff);
 scene.background = SKY; scene.fog = new THREE.Fog(SKY, 70, 190);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.3, 400);
-scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xb8a88a, 0.85));
+const hemi = new THREE.HemisphereLight(0xcfe6ff, 0xb8a88a, 0.85); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff4e0, 0.9); sun.position.set(-6, 10, 3); scene.add(sun);
 
 // ---------------------------------------------------------------- state
@@ -111,7 +111,7 @@ function reset() {
   for (const q of segs) { scene.remove(q.group); if (q.d.dots) { scene.remove(q.d.dots); } if (q.cross) { scene.remove(q.cross); } } segs = []; laneCache.clear(); rawCache.clear(); clipCache.clear(); walkCache.clear();
   while (segs.length < 3) addSeg();
   P = { s: 6, room: [0, 0, 0], lookX: 0, sense: 1, zoneT: 0, hotBlock: -1, inOutT: 0, lane: 0, prevLane: 0, t: 1, ox: 0, x: 0, y: 0, vy: 0, air: false, v: 9, coins: 0, dist: 0, dead: false,
-    jumpBuf: 0, coyote: 0, bumpT: 0, surfX: 0, yOff: 0, lean: 0, yaw: 0, pitch: 0, sqA: 0, sqT: 1, hitBy: "", chain: 0, lastRoof: null, headOn: 0, onCar: null, walkT: 0, walkFine: 0, takeoffY: 0, hurts: [], hurtT: 0, wantDown: false, wantUp: false, kerbT: 0, kerbGap: null, kerbText: "", warn: 0 };
+    jumpBuf: 0, coyote: 0, bumpT: 0, surfX: 0, yOff: 0, lean: 0, yaw: 0, pitch: 0, crank: 0, sqA: 0, sqT: 1, hitBy: "", chain: 0, lastRoof: null, headOn: 0, onCar: null, walkT: 0, walkFine: 0, takeoffY: 0, hurts: [], hurtT: 0, wantDown: false, wantUp: false, kerbT: 0, kerbGap: null, kerbText: "", warn: 0 };
   P.x = laneX(0, P.s);
   cam.x = P.x; cam.y = 3.4; cam.lx = P.x; cam.ly = 0.9; cam.roof = 0;
   nextPat = 40; runT = 0; nextPasser = 2; nextOncoming = 1; nextWalker = 0.5;

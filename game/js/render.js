@@ -11,16 +11,43 @@ const LOOKS = [   // [key, name, what you see]; V and the settings cycle through
   ["street", "Drawn street", "the low-poly model"],
 ];
 const LAYERS_SHOWN = ["colour", "refl", "nir", "height"];   // the coloured layers, in the shader's numbering; Auto goes round these
-const BLEND_TIME = 1.0, MENU_CYCLE = 6, NOTE_MS = 1800;   // seconds of crossfade between layers; on the start card, Auto moves on every this many seconds
+const BLEND_TIME = 1.0, NOTE_MS = 1800;   // seconds of crossfade between layers
 const DOT_SIZE = 0.1, DOT_SIZE_RGB = 0.14, DOT_MIN_PX = 2, DOT_MAX_PX = 8;   // world size of a dot in metres (the colour scan is sparser); on screen never smaller or larger than this
 const DOT_LIGHT = new THREE.Vector3(-0.45, 0.82, -0.35).normalize();   // mostly from above, as in the preview stills
-const DOT_SHARED = { uLayer: { value: 0 }, uLayerB: { value: 0 }, uBlend: { value: 0 }, uScale: { value: 500 }, uMinPx: { value: DOT_MIN_PX }, uMaxPx: { value: DOT_MAX_PX }, uLight: { value: DOT_LIGHT }, uClear: { value: 0 }, uSize: { value: DOT_SIZE } };
+const DOT_SHARED = { uLayer: { value: 0 }, uLayerB: { value: 0 }, uBlend: { value: 0 }, uScale: { value: 500 }, uMinPx: { value: DOT_MIN_PX }, uMaxPx: { value: DOT_MAX_PX }, uLight: { value: DOT_LIGHT }, uClear: { value: 0 }, uSize: { value: DOT_SIZE },
+  uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 } };
+const DOT_CHUNK = 16, DECODE_ROWS = 96;   // metres of street per slice of dots (each slice is drawn only if it's in view); rows of the dot picture read at a time
+// each street has its own light, so a new level feels like somewhere new: the sky from the top of the screen down to the horizon (the fog
+// fades into it), the ground under the dots, the fog's start and end in metres, the dots' grade (tint with gain, saturation), the light
+// on the bikes, cars and people (sky, ground, strength; sun colour, strength) and the layer Auto shows there
+const ATMOS_FADE = 1.6, SKY_TEX_H = 128, SKY_HORIZON = 0.45, STREET_GROUND = 0xb3ad9f;
+const REV8_ATMOS = [   // in the Rev8 blocks' own order: Gough St 1, Gough St 2, The Embarcadero, Jackson St 1, Jackson St 2
+  { name: "grey afternoon", layer: "colour", top: 0x6f7a87, horizon: 0xb9bfc6, ground: 0x45484d, fog: [45, 165], tint: [0.92, 0.96, 1.04], sat: 0.75,
+    sky: 0xd3d9e0, earth: 0x7c7c78, hemi: 0.95, sun: 0xe8eef5, sunI: 0.45 },
+  { name: "fog rolling in", layer: "colour", top: 0xaab3bb, horizon: 0xd6dade, ground: 0x6a6e72, fog: [18, 110], tint: [1.0, 1.03, 1.06], sat: 0.6,
+    sky: 0xeef1f4, earth: 0xa0a09a, hemi: 1.05, sun: 0xffffff, sunI: 0.3 },
+  { name: "bright bay morning", layer: "colour", top: 0x2f78d0, horizon: 0xcde6f8, ground: 0x585d62, fog: [70, 210], tint: [0.98, 1.01, 1.06], sat: 1.25,
+    sky: 0xd6ecff, earth: 0x9a9384, hemi: 0.95, sun: 0xfff8ec, sunI: 1.05 },
+  { name: "evening light", layer: "colour", top: 0x2a2a5c, horizon: 0xee9a62, ground: 0x2e2622, fog: [45, 175], tint: [1.16, 0.96, 0.8], sat: 1.25,
+    sky: 0xffc49a, earth: 0x5a4a40, hemi: 0.8, sun: 0xffa860, sunI: 0.95 },
+  { name: "after dark", layer: "refl", top: 0x03040c, horizon: 0x1d1636, ground: 0x0b0a12, fog: [40, 165], tint: [1.08, 0.96, 1.04], sat: 1.15,
+    sky: 0x7070a8, earth: 0x281c1c, hemi: 0.55, sun: 0xffb070, sunI: 0.45 },
+];
+const PH_ATMOS = [   // the Pacific Heights blocks take turns: golden afternoon, green morning
+  { name: "golden afternoon", layer: "colour", top: 0x6f9fc8, horizon: 0xf2d8a2, ground: 0x4c4944, fog: [60, 190], tint: [1.14, 1.04, 0.78], sat: 1.2,
+    sky: 0xffeccc, earth: 0x7a8a5a, hemi: 0.9, sun: 0xffd890, sunI: 1.0 },
+  { name: "green morning", layer: "colour", top: 0x7fb2d6, horizon: 0xe2ecd0, ground: 0x474a47, fog: [60, 190], tint: [0.96, 1.1, 0.9], sat: 1.15,
+    sky: 0xe8f4e0, earth: 0x6f8a5a, hemi: 0.95, sun: 0xfff2d0, sunI: 0.9 },
+];
+const SENSOR_LOOKS = ["refl", "nir", "height"];   // these show the sensor's layers as they are: on black, ungraded
+const SENSOR_ATMOS = { name: "", layer: "", top: 0x07090d, horizon: 0x07090d, ground: 0x07090d, fog: [70, 190], tint: [1, 1, 1], sat: 1,
+  sky: 0xcfe6ff, earth: 0xb8a88a, hemi: 0.85, sun: 0xfff4e0, sunI: 0.9 };
 const DOT_VERTEX = `
 #define COLOUR_GAMMA 0.85
 #define COLOUR_GAIN 1.2
 #define COLOUR_SAT 1.2
-uniform float uLayer, uLayerB, uBlend, uSize, uSizeK, uScale, uMinPx, uMaxPx, uRGB, uClear;
-uniform vec3 uLight, uWB;
+uniform float uLayer, uLayerB, uBlend, uSize, uSizeK, uScale, uMinPx, uMaxPx, uRGB, uClear, uSat;
+uniform vec3 uLight, uWB, uTint;
 attribute vec4 aL;   // reflectivity, near-IR, see-through, packed normal
 attribute vec4 aF;   // flags (kind, moving, behind), then r, g, b on the colour scan
 varying vec3 vCol;
@@ -104,6 +131,7 @@ void main() {
   retro = clamp((refl - 100.0) / 80.0, 0.0, 1.0);
   vCol = layerColour(uLayer);
   if (uBlend > 0.0) { vCol = mix(vCol, layerColour(uLayerB), uBlend); }   // crossfading to the next layer
+  vCol = min(mix(vec3(dot(vCol, vec3(0.299, 0.587, 0.114))), vCol, uSat) * uTint, vec3(1.0));   // the street's own light
   float shown = uBlend > 0.5 ? uLayerB : uLayer;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
@@ -164,33 +192,55 @@ async function loadDots(li) {
   const img = await createImageBitmap(await res.blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
   const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
   const cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(img, 0, 0);
-  const px = cx.getImageData(0, 0, img.width, img.height).data, bytes = new Uint8Array((6 + planes.length) * n);
   img.close();
+  const bytes = new Uint8Array((6 + planes.length) * n);
   await breather();
-  for (let k = 0, j = 0; j < bytes.length; k += 4) {
-    bytes[j++] = px[k];
-    if (j < bytes.length) { bytes[j++] = px[k + 1]; }
-    if (j < bytes.length) { bytes[j++] = px[k + 2]; }
-    if (k % DECODE_SLICE === 0 && k > 0) { await breather(); }
+  for (let y = 0, j = 0; y < cv.height && j < bytes.length; y += DECODE_ROWS) {   // a strip of rows at a time, so no single frame reads the whole picture
+    const px = cx.getImageData(0, y, cv.width, Math.min(DECODE_ROWS, cv.height - y)).data;
+    for (let k = 0; k < px.length && j < bytes.length; k += 4) {
+      bytes[j++] = px[k];
+      if (j < bytes.length) { bytes[j++] = px[k + 1]; }
+      if (j < bytes.length) { bytes[j++] = px[k + 2]; }
+    }
+    await breather();
   }
+  cv.width = 1; cv.height = 1;
   const cm = new Int16Array(bytes.buffer, 0, 3 * n);
   const plane = (name) => (planes.includes(name) ? new Uint8Array(bytes.buffer, (6 + planes.indexOf(name)) * n, n) : null);
   const refl = plane("refl"), nir = plane("nir"), through = plane("through"), flags = plane("flags"), normal = plane("normal"), r = plane("r"), g = plane("g"), b = plane("b");
   const step = low ? Math.max(1, Math.round(n / LOW_DOTS)) : 1, kept = Math.ceil(n / step);   // low quality keeps every 2nd or 3rd dot
+  let sMin = Infinity, sMax = -Infinity;
+  for (let j = 0; j < kept; j++) {
+    const s = cm[j * step];
+    if (s < sMin) { sMin = s; }
+    if (s > sMax) { sMax = s; }
+  }
+  const chunkCm = DOT_CHUNK * 100, chunks = Math.max(1, Math.floor((sMax - sMin) / chunkCm) + 1), counts = new Int32Array(chunks + 1);
+  for (let j = 0; j < kept; j++) { counts[Math.floor((cm[j * step] - sMin) / chunkCm) + 1]++; }
+  for (let c = 1; c <= chunks; c++) { counts[c] += counts[c - 1]; }
+  const starts = counts.slice(0, chunks), fill = counts.slice(0, chunks);   // the dots sorted into slices along the street, so slices behind you or lost in the fog aren't drawn
   const pos = new Float32Array(3 * kept), aL = new Uint8Array(4 * kept), aF = new Uint8Array(4 * kept);
   for (let j = 0; j < kept; j++) {
-    const k = j * step;
+    const k = j * step, c = Math.floor((cm[k] - sMin) / chunkCm), o = fill[c];
+    fill[c]++;
     if (j % DECODE_SLICE === 0 && j > 0) { await breather(); }
-    pos[3 * j] = -cm[n + k] / 100; pos[3 * j + 1] = cm[2 * n + k] / 100; pos[3 * j + 2] = -cm[k] / 100;
-    aL[4 * j] = refl[k]; aL[4 * j + 1] = nir[k]; aL[4 * j + 2] = through[k]; aL[4 * j + 3] = normal[k];
-    aF[4 * j] = flags[k];
-    if (r) { aF[4 * j + 1] = r[k]; aF[4 * j + 2] = g[k]; aF[4 * j + 3] = b[k]; }
+    pos[3 * o] = -cm[n + k] / 100; pos[3 * o + 1] = cm[2 * n + k] / 100; pos[3 * o + 2] = -cm[k] / 100;
+    aL[4 * o] = refl[k]; aL[4 * o + 1] = nir[k]; aL[4 * o + 2] = through[k]; aL[4 * o + 3] = normal[k];
+    aF[4 * o] = flags[k];
+    if (r) { aF[4 * o + 1] = r[k]; aF[4 * o + 2] = g[k]; aF[4 * o + 3] = b[k]; }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute("aL", new THREE.BufferAttribute(aL, 4)); geo.setAttribute("aF", new THREE.BufferAttribute(aF, 4));
-  for (const name of ["position", "aL", "aF"]) { geo.attributes[name].onUpload(freeArray); }   // once on the GPU, the copy in memory can go
-  const pts = new THREE.Points(geo, r ? makeDotMaterial(true, m.white_balance) : dotMat); pts.frustumCulled = false;
+  const material = r ? makeDotMaterial(true, m.white_balance) : dotMat;
+  const pts = new THREE.Group();
+  for (let c = 0; c < chunks; c++) {
+    const a = starts[c], e = fill[c];
+    if (e === a) { continue; }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos.subarray(3 * a, 3 * e), 3));
+    geo.setAttribute("aL", new THREE.BufferAttribute(aL.subarray(4 * a, 4 * e), 4)); geo.setAttribute("aF", new THREE.BufferAttribute(aF.subarray(4 * a, 4 * e), 4));
+    geo.computeBoundingSphere();
+    for (const name of ["position", "aL", "aF"]) { geo.attributes[name].onUpload(freeArray); }   // once on the GPU, the copy in memory can go
+    pts.add(new THREE.Points(geo, material));
+  }
   const blk = prepare(li); blk.dots = pts;
   for (const q of segs) {
     if (q.d === blk) { pts.position.z = -q.S; scene.add(pts); }
@@ -234,12 +284,12 @@ async function tendDots() {   // one block at a time: fetch what's coming, let g
   for (const key of Object.keys(built)) {
     const d = built[key];
     if (!want.includes(d.li) && !segs.some((q) => q.d === d) && d.li !== dotsLoading) {
-      if (d.dots) { scene.remove(d.dots); d.dots.geometry.dispose(); }
+      if (d.dots) { dropMesh(d.dots); }
       dropMesh(d.group);
       delete built[key];   // built again if the ride comes round to it
     }
     else if (low && d.dots && !want.includes(d.li) && d.li !== dotsLoading) {   // low quality: the street stays, its dots go
-      scene.remove(d.dots); d.dots.geometry.dispose(); d.dots = null;
+      dropMesh(d.dots); d.dots = null;
     }
   }
   if (dotsBusy) { return; }
@@ -273,16 +323,96 @@ function secondsTo(li) {   // riding time until a block starts (0 if you're on i
 }
 const NIGHT = new THREE.Color(0x07090d);
 function applyLook() {
-  const dots = look !== "street" && segs.some((q) => q.d.dots);   // until the dots arrive, show the street in daylight
+  const dots = dotsShown();
   for (const q of segs) {
     q.group.visible = !dots || !q.d.dots;
     if (q.d.dots) { q.d.dots.visible = dots; }
     if (q.cross) { q.cross.visible = dots; }
   }
   if (look !== "auto") { autoLayer = look === "street" ? "colour" : look; DOT_SHARED.uLayer.value = LAYERS_SHOWN.indexOf(autoLayer); DOT_SHARED.uBlend.value = 0; blend = null; }
-  scene.background = dots ? NIGHT : SKY; scene.fog.color.copy(scene.background);
-  groundPlane.visible = !dots;
-  document.body.style.background = dots ? "#07090d" : "";
+  atmosKey = null;
+}
+function dotsShown() { return look !== "street" && segs.some((q) => q.d.dots); }   // until the dots arrive, the drawn street shows
+
+// ---------------------------------------------------------------- each street's own light
+function makeAtmosState() {
+  return { top: new THREE.Color(), horizon: new THREE.Color(), ground: new THREE.Color(), sky: new THREE.Color(), earth: new THREE.Color(), sun: new THREE.Color(), tint: new THREE.Vector3(1, 1, 1), sat: 1, near: 70, far: 190, hemi: 0.85, sunI: 0.9 };
+}
+const atmosNow = makeAtmosState(), atmosFrom = makeAtmosState(), atmosTo = makeAtmosState();
+const skyCanvas = document.createElement("canvas"); skyCanvas.width = 1; skyCanvas.height = SKY_TEX_H;
+const skyTex = new THREE.CanvasTexture(skyCanvas);
+let atmosKey = null, atmosT = 1, atmosFirst = true;
+function atmosOf(li) {   // a Rev8 block's own light, or one of the Pacific Heights ones
+  if (li >= rev8Base) { return REV8_ATMOS[li - rev8Base]; }
+  return PH_ATMOS[li % PH_ATMOS.length];
+}
+function atmosTarget() {
+  if (dotsShown() && SENSOR_LOOKS.includes(look)) { return SENSOR_ATMOS; }
+  const here = blockAt(P.s);
+  if (here) { return atmosOf(here.d.li); }
+  return atmosOf(segs[0].d.li);
+}
+function updateAtmos(dt) {   // crossfade the sky, fog, light and dot grade to the street you're riding into
+  if (finale) {
+    DOT_SHARED.uTint.value.set(1, 1, 1); DOT_SHARED.uSat.value = 1; atmosKey = null;
+    return;
+  }
+  if (!P || !segs.length) { return; }
+  const target = atmosTarget();
+  if (target !== atmosKey) {
+    atmosKey = target;
+    setAtmosState(atmosTo, target);
+    copyAtmos(atmosFrom, atmosNow);
+    atmosT = atmosFirst ? 1 : 0;
+    atmosFirst = false;
+    if (mode === "menu" && look === "auto" && target.layer) { autoTo(target.layer); }
+    paintAtmos(target);
+    return;
+  }
+  if (atmosT >= 1) { return; }
+  atmosT = Math.min(1, atmosT + dt / ATMOS_FADE);
+  paintAtmos(target);
+}
+function setAtmosState(st, a) {
+  st.top.setHex(a.top); st.horizon.setHex(a.horizon); st.ground.setHex(a.ground); st.sky.setHex(a.sky); st.earth.setHex(a.earth); st.sun.setHex(a.sun);
+  st.tint.set(a.tint[0], a.tint[1], a.tint[2]); st.sat = a.sat; st.near = a.fog[0]; st.far = a.fog[1]; st.hemi = a.hemi; st.sunI = a.sunI;
+}
+function copyAtmos(st, from) {
+  for (const key of ["top", "horizon", "ground", "sky", "earth", "sun", "tint"]) { st[key].copy(from[key]); }
+  st.sat = from.sat; st.near = from.near; st.far = from.far; st.hemi = from.hemi; st.sunI = from.sunI;
+}
+function paintAtmos(target) {
+  const k = atmosT * atmosT * (3 - 2 * atmosT), A = atmosFrom, B = atmosTo, N = atmosNow;
+  for (const key of ["top", "horizon", "ground", "sky", "earth", "sun"]) { N[key].copy(A[key]).lerp(B[key], k); }
+  N.tint.copy(A.tint).lerp(B.tint, k);
+  N.sat = A.sat + (B.sat - A.sat) * k; N.near = A.near + (B.near - A.near) * k; N.far = A.far + (B.far - A.far) * k;
+  N.hemi = A.hemi + (B.hemi - A.hemi) * k; N.sunI = A.sunI + (B.sunI - A.sunI) * k;
+  const g = skyCanvas.getContext("2d"), grad = g.createLinearGradient(0, 0, 0, SKY_TEX_H);
+  grad.addColorStop(0, "#" + N.top.getHexString()); grad.addColorStop(SKY_HORIZON, "#" + N.horizon.getHexString()); grad.addColorStop(1, "#" + N.horizon.getHexString());
+  g.fillStyle = grad; g.fillRect(0, 0, 1, SKY_TEX_H);
+  skyTex.needsUpdate = true;
+  scene.background = skyTex;
+  scene.fog.color.copy(N.horizon); scene.fog.near = N.near; scene.fog.far = N.far;
+  DOT_SHARED.uTint.value.copy(N.tint); DOT_SHARED.uSat.value = N.sat;
+  hemi.color.copy(N.sky); hemi.groundColor.copy(N.earth); hemi.intensity = N.hemi;
+  sun.color.copy(N.sun); sun.intensity = N.sunI;
+  const dots = dotsShown();
+  groundPlane.visible = !dots || target !== SENSOR_ATMOS;
+  if (dots) { groundPlane.material.color.copy(N.ground); }
+  else { groundPlane.material.color.setHex(STREET_GROUND); }
+  document.body.style.background = "#" + N.horizon.getHexString();
+}
+const _cull = new THREE.Vector3();
+function cullDots() {   // slices of dots wholly past the fog aren't drawn (the camera's own frustum drops the ones behind it)
+  for (const q of segs) {
+    const d = q.d.dots;
+    if (!d || !d.visible) { continue; }
+    for (const p of d.children) {
+      const b = p.geometry.boundingSphere;
+      _cull.copy(b.center); _cull.z += d.position.z;
+      p.visible = _cull.distanceTo(camera.position) - b.radius < scene.fog.far;
+    }
+  }
 }
 const CROSS_WIDTH = 60, CROSS_DENSITY = 22;   // the crossing between two scans, drawn as dots: metres across, dots per square metre
 let crossGeo = null;
@@ -304,7 +434,7 @@ function crossingDots() {   // made-up asphalt with a zebra crossing at each sid
   const pts = new THREE.Points(crossGeo, dotMat); pts.frustumCulled = false;
   return pts;
 }
-const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshLambertMaterial({ color: 0xb3ad9f }));
+const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshLambertMaterial({ color: STREET_GROUND }));
 groundPlane.rotation.x = -Math.PI / 2; groundPlane.position.y = -0.06; scene.add(groundPlane);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 82 : 68; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); applyQuality();
@@ -391,10 +521,10 @@ function updateCamera(dt) {
   groundPlane.position.z = -s;
 }
 
-function povCamera(dt, s, x, y) {   // the rider's eyes: bob with the pedals, lean and look into lane changes, look up in a jump, dip on landing
-  const crank = P.s / (BIKE.r * 0.85) * 0.45, sq = P.sqA * Math.exp(-P.sqT * 8);
-  const bob = P.air ? 0 : Math.sin(crank * 2) * POV_BOB, sway = P.air ? 0 : Math.sin(crank) * POV_SWAY;
-  const eyeY = y + P.yOff + POV_HEIGHT + bob - Math.max(0, sq) * POV_DIP;
+function povCamera(dt, s, x, y) {   // the rider's eyes: glide (a slight sway with the pedals, no bob), lean and look into lane changes, look up in a jump, dip on landing
+  const sq = P.sqA * Math.exp(-P.sqT * 8);
+  const sway = P.air ? 0 : Math.sin(P.crank) * POV_SWAY;
+  const eyeY = y + P.yOff + POV_HEIGHT - Math.max(0, sq) * POV_DIP;
   cam.x = x; cam.lx = x;
   camera.position.set(x + sway, eyeY, -(s - POV_BACK));
   if (shake > 0) { camera.position.x += (rand() - 0.5) * shake; camera.position.y += (rand() - 0.5) * shake; shake = Math.max(0, shake - dt * 2); }
@@ -474,7 +604,7 @@ const CAM_CLEAR = 5.3;   // behind the bike: raised dots nearer the camera than 
 const CAMS = [["behind", "Behind", "straight behind the bike"], ["chase", "Chase", "a little to the side, swinging with you"], ["pov", "POV", "through the rider's eyes"]];
 const POV_HEIGHT = 1.42, POV_BACK = 1.05;   // eye height; set back over the saddle so the bars and hands show at the bottom
 const POV_FOV = [90, 80], POV_FOV_KICK = 0.8, POV_NEAR = 0.05, FAR_NEAR = 0.3;   // portrait / landscape field of view, more with speed; near plane in POV (the bars are close)
-const POV_LOOK_LANE = 1.4, POV_LOOK_UP = 0.09, POV_DIP = 0.25, POV_BOB = 0.022, POV_SWAY = 0.012, POV_ROLL = 0.8;
+const POV_LOOK_LANE = 1.4, POV_LOOK_UP = 0.09, POV_DIP = 0.25, POV_SWAY = 0.008, POV_ROLL = 0.8;
 const MIRROR_RES = [192, 120], MIRROR_RANGE = 45, MIRROR_FRAME = [0x15171a, 0xe0a030, 0xd8342c];   // the bar-end mirror: render size, and how far back a car has to be to show in it
 // the first-person bike, in the rider's frame with the eyes at the origin: bars, stem, grips, forearms and gloves, fork and front wheel, a mirror
 function makeFirstPerson() {
