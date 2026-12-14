@@ -33,7 +33,7 @@ works for everyone.
 | | Jackson St (Chinatown) | Gough St | The Embarcadero |
 |---|---|---|---|
 | Kerb to kerb (lidar) | 9.9 m | 17.0 m | 14.8 m (one side of a divided street) |
-| Room to pass outside the door zone | 33.5 % (only in the door zone: 66.5 %) | 100 % | 100 % |
+| Room to pass outside the door zone | 24 % [13–37] (both kerbs parked) | 100 % | 100 % |
 | Recording car, median / max | 13.5 / 24 km/h | 25 / 32 km/h | 24 / 47 km/h |
 | Other cars along the street, median | 7 km/h (n = 8, queue) | 22–25 km/h (n = 7–14) | too few (n = 5) |
 | City speed survey (2016) | none | 43 km/h | 50 km/h |
@@ -50,6 +50,12 @@ streets under 10 m: 50 % have kerb ramps; 10 m and wider: 72–83 %.
 
 **Traffic waves:** stop and start ripples ran backward at a Gough St light at about 18 and 22 km/h (n = 2, 5;
 literature 15–20); reaction about 1.5 s, gaps 1–2 s.
+
+**Parking:** parked cars take 35 % of Jackson's road; with one side cleared there is room to pass all the way (the old
+33.5 % missed parked cars).
+
+**Crossings:** 61 crosswalks measured kerb to kerb: Chinatown about 9 m, Pacific Heights 13.7 m (n = 44). Signals timed
+for 0.914 m/s leave the average woman over 65 (0.8 m/s) 2 s short; Gough's bulb-outs save a slow walker 4.5 s.
 
 ![SFMTA 2016 survey speeds against width, with our three drives](img/width_vs_speed.png)
 
@@ -69,7 +75,7 @@ literature 15–20); reaction about 1.5 s, gaps 1–2 s.
 ## On the site
 
 - **Door Zone Dash**, a bike game on the scanned blocks. Its finale: a legal pass fits outside the door zone on 70 % of
-  the ride, only in the door zone on 30 %, nowhere on 0 %. From v0.20.0 the cars drive at the speeds measured on each
+  the ride, only in the door zone on 30 %, nowhere on 0 % (the 30 % is Jackson, by the game's earlier count). From v0.20.0 the cars drive at the speeds measured on each
   street.
 - A 3-minute video and its script: https://damakubu.github.io/sf-lidar/video/
 - Site: https://damakubu.github.io/sf-lidar/ · Code: https://github.com/DamaKubu/sf-lidar
@@ -78,14 +84,14 @@ literature 15–20); reaction about 1.5 s, gaps 1–2 s.
 
 **Lidar:** Ouster public sample data (CC BY-NC-SA), recorded by Ouster.
 
-**Outside data:** DataSF (PDDL): streets, speed limits, 2016 speed survey, injury crashes 2017–2025, High Injury
+**Outside data:** DataSF (PDDL): streets, speed limits, traffic signals, 2016 speed survey, injury crashes 2017–2025, High Injury
 Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials.
 
 **Libraries:** Ouster SDK and ouster-cli (SLAM), NumPy, SciPy, pandas, Open3D, Numba, Matplotlib, Pillow,
 imageio-ffmpeg, requests. Game: three.js r128, Google Fonts (Bricolage Grotesque, IBM Plex Mono).
 
 **Ideas:** design speed and "stroads", from the YouTube channel Not Just Bikes. Fitzpatrick et al., TRR 1751 (lane width
-and speed); Potts, Harwood & Richard 2007 (narrow urban lanes and crashes).
+and speed) and TCRP 112 (walking speeds); Asher et al. 2012; Potts, Harwood & Richard 2007 (narrow urban lanes and crashes).
 
 **AI tools:** I used Claude (Anthropic) a lot: for the analysis code, the game code, the charts and drafts of this
 text. I chose the questions, directed the work and checked the results.
