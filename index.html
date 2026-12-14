@@ -13,7 +13,7 @@
   <p class="eyebrow">San Francisco from lidar · Ouster Rev8 challenge entry</p>
   <h1>Every street picks who it's for</h1>
   <p class="lead">Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. Width alone doesn't slow cars; friction does: parked cars, people, queues. No street I scanned works for everyone.</p>
-  <p class="toc"><a href="#video">Video</a> · <a href="#game">Game</a> · <a href="#findings">Findings</a> · <a href="#waves">Traffic waves</a> · <a href="#method">Method</a> · <a href="#limits">Limits</a> · <a href="#credits">Write-up and credits</a> · <a href="#trees">Street trees</a> · <a href="#more">More</a></p>
+  <p class="toc"><a href="#video">Video</a> · <a href="#game">Game</a> · <a href="#findings">Findings</a> · <a href="#waves">Traffic waves</a> · <a href="#parking">Parking</a> · <a href="#crossings">Crossings</a> · <a href="#method">Method</a> · <a href="#limits">Limits</a> · <a href="#credits">Write-up and credits</a> · <a href="#trees">Street trees</a> · <a href="#more">More</a></p>
 </header>
 
 <main>
@@ -29,7 +29,7 @@
 
   <section id="game" class="part" aria-labelledby="game-title">
     <h2 id="game-title">Play it: Door Zone Dash</h2>
-    <p>A bike game on the scanned blocks of the Embarcadero, Gough St and Jackson St. The road shows where a car has room to pass you and where it can pass only if you ride in the door zone. From v0.20.0 the cars drive at the speeds measured on each street. The finale adds up the five Rev8 levels: a legal pass fits outside the door zone on 70 % of the ride, only in the door zone on 30 %, nowhere on 0 %.</p>
+    <p>A bike game on the scanned blocks of the Embarcadero, Gough St and Jackson St. The road shows where a car has room to pass you and where it can pass only if you ride in the door zone. From v0.20.0 the cars drive at the speeds measured on each street. The finale adds up the five Rev8 levels: a legal pass fits outside the door zone on 70 % of the ride, only in the door zone on 30 %, nowhere on 0 %. The 30 % all comes from the two Jackson levels. The game uses its own earlier per-block count of the side you ride, so it differs a little from the 24 % for Jackson in the findings below.</p>
     <div class="game-frame">
       <iframe src="game/" title="Door Zone Dash" loading="lazy" allow="fullscreen; autoplay; gamepad"></iframe>
     </div>
@@ -48,7 +48,7 @@
         </thead>
         <tbody>
           <tr><td>Kerb to kerb (lidar)</td><td>9.9 m</td><td>17.0 m</td><td>14.8 m (one side of a divided street)</td></tr>
-          <tr><td>Room to pass outside the door zone</td><td>33.5 % (only in the door zone: 66.5 %)</td><td>100 %</td><td>100 %</td></tr>
+          <tr><td>Room to pass outside the door zone</td><td>24 % [13–37] (see <a href="#parking">Parking</a>)</td><td>100 %</td><td>100 %</td></tr>
           <tr><td>Recording car, median / max</td><td>13.5 / 24 km/h</td><td>25 / 32 km/h</td><td>24 / 47 km/h</td></tr>
           <tr><td>Other cars along the street, median</td><td>7 km/h (n = 8, queue)</td><td>22–25 km/h (n = 7–14)</td><td>too few (n = 5)</td></tr>
           <tr><td>City speed survey (2016)</td><td>none</td><td>43 km/h</td><td>50 km/h</td></tr>
@@ -109,6 +109,83 @@
     <p>These are tiny samples: examples, not statistics. The recordings have no long lines of dense traffic, so there is no true phantom jam here, only short strings of three cars at lights.</p>
   </section>
 
+  <section id="parking" class="part" aria-labelledby="parking-title">
+    <h2 id="parking-title">Parking takes the room</h2>
+    <h3>The question</h3>
+    <p>How much of each street goes to parked cars? And without them, would a car have room to pass someone on a bike safely?</p>
+    <h3>How I measured</h3>
+    <p>I used the 3D colour maps from the three Rev8 car drives. I cut each street into thin slices from kerb to kerb and measured how much of each slice parked cars cover. Then I checked where a car could pass a cyclist legally and clear of car doors. That takes 3.55 m for the car, the 3-foot gap and the rider, plus 1 m for doors on each side that has parked cars.</p>
+    <h3>What I found</h3>
+    <ul>
+      <li>On Jackson St, parked cars take 35 % of the road between the kerbs (31–38 %). On Gough St they take 18–23 %, on the Embarcadero 2–3 %.</li>
+      <li>With both sides parked, Jackson has room to pass clear of doors on only 24 % of the street (13–37 %). Gough and the Embarcadero have room the whole way.</li>
+      <li>Remove parking on one side of Jackson, either side, and there is room the whole way: 100 %.</li>
+      <li>On Jackson, parked cars get about 60 % as much ground as both sidewalks together: 3.3 m² against 5.6 m² for each metre of street.</li>
+    </ul>
+    <div class="charts">
+      <figure>
+        <img src="img/parking/jackson_parked_topdown.jpg" alt="Top-down lidar map of 100 m of Jackson St. Parked cars, marked in amber, line both kerbs and leave a strip of road in the middle." loading="lazy">
+        <figcaption>Jackson St from above: parked cars (amber) between the kerbs (dashed). Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+    </div>
+    <div class="charts">
+      <figure>
+        <img src="img/parking/room_to_pass_scenarios.png" alt="Bar chart. With parking as it is, Jackson St has room to pass clear of doors on 24 % of its length; Gough and the Embarcadero on 100 %. With no parking on either side, or on both, all three reach 100 %." loading="lazy">
+        <figcaption>Room to pass clear of doors, as it is and with parking removed. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/parking/widths_by_street.png" alt="Stacked bars every 10 m along each street, split into parked cars on each kerb and moving traffic. On Jackson the moving-traffic part often falls below the 5.55 m needed to pass clear of doors." loading="lazy">
+        <figcaption>Width every 10 m: parked cars on each kerb and what is left for moving traffic. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+    </div>
+    <h3>What it means</h3>
+    <p>On Jackson the squeeze comes from parking, not from the width of the street. With one row of parked cars gone, the street is wide enough for a safe pass all the way. That is a choice the city makes, kerb by kerb.</p>
+    <p>This replaces my earlier figure of 33.5 % for Jackson. The earlier count missed some parked cars.</p>
+    <h3>Limit</h3>
+    <p>Three streets, one drive each. On Gough and the Embarcadero the automatic count of parked cars was wrong, so I counted them by eye from the map.</p>
+  </section>
+
+  <section id="crossings" class="part" aria-labelledby="crossings-title">
+    <h2 id="crossings-title">How long is the crossing</h2>
+    <h3>The question</h3>
+    <p>How far do you walk to cross the street here? And how long does that take if you are quick, old or in a wheelchair?</p>
+    <h3>How I measured</h3>
+    <p>I measured each crosswalk from kerb to kerb on the Rev8 car and drone maps: 61 crosswalks, 17 from the car drives and 44 from the drone at 25 Pacific Heights junctions. Then I divided each length by walking speeds from traffic rules and from studies of older people: 1.07 m/s for the walker that signal rules assume, 0.9 m/s for a slow walker, and 0.8 m/s for the average woman over 65.</p>
+    <h3>What I found</h3>
+    <ul>
+      <li>Chinatown streets are about 8–9 m to cross. That is about 10 s for a slow walker (0.9 m/s).</li>
+      <li>Pacific Heights crossings are about 14 m (median 13.7 m, n = 44). That is about 15 s for a slow walker and 17 s for the average woman over 65 (0.8 m/s).</li>
+      <li>On Gough St, the corners are built out into the road (bulb-outs). They cut a 17 m street to about 13 m to cross, which saves a slow walker about 4.5 s.</li>
+    </ul>
+    <div class="charts">
+      <figure>
+        <img src="img/crossings/jackson_stockton.jpg" alt="Top-down lidar view of the Jackson and Stockton junction with four crosswalks measured kerb to kerb: 9.0, 8.2, 11.8 and 13.5 m." loading="lazy">
+        <figcaption>Jackson St &amp; Stockton St, kerb to kerb, ground only. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/crossings/gough_bulbouts.jpg" alt="Top-down lidar view of a Gough St junction. The corners stick out into the road, and the crosswalks over Gough measure 12.8 and 13.2 m." loading="lazy">
+        <figcaption>Gough St at a corner with bulb-outs: about 13 m to cross a 17 m street. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/crossings/crossing_lengths.png" alt="Dot plot of crossing lengths by place. Chinatown crossings sit around 8 to 9 m; the 44 Pacific Heights crossings from the drone spread from 8 to 17 m with a median of 13.7 m." loading="lazy">
+        <figcaption>Every measured crosswalk, kerb to kerb. Ouster public sample data (CC BY-NC-SA).</figcaption>
+      </figure>
+      <figure>
+        <img src="img/crossings/time_to_cross.png" alt="Line chart of seconds needed to cross against distance for three walking speeds and the San Francisco signal rule. At 13.7 m the average woman over 65 needs about 17 s; the rule allows about 15 s." loading="lazy">
+        <figcaption>Seconds to cross at three walking speeds, against the city's signal rule.</figcaption>
+      </figure>
+    </div>
+    <h3>What it means</h3>
+    <ul>
+      <li>San Francisco times the flashing DON'T WALK for 0.914 m/s (3.0 ft/s). That just fits a slow walker who starts on time. On a 13.7 m crossing it leaves the average older woman about 2 s short.</li>
+      <li>Every extra metre of road is about one more second in front of traffic.</li>
+      <li>Narrow streets are quicker to cross, but they miss kerb ramps more often. At Jackson &amp; Grant, 4 of the 9 places where a ramp should be have none. The ramp counts come from the city's inventory (DataSF ch9w-7kih), not from the lidar.</li>
+    </ul>
+    <h3>Limit</h3>
+    <p>Only 17 crossings come from the car drives. The recordings have no GPS, so I could not place several junctions. The drone figures are good to about ±1 m.</p>
+    <p class="small">Sources: <a href="https://sfmta.com/en/node/29748">SFMTA Vision Zero signal retiming</a> (3.0 ft/s; 92 % compliant). Fitzpatrick et al., TCRP Report 112 / NCHRP Report 562 (2006). Asher et al., Age and Ageing 41(5), 2012. MUTCD 2009, §4E.06. DataSF Traffic Signals (ybh5-27n2) and Curb Ramps (ch9w-7kih), PDDL.</p>
+  </section>
+
   <section id="method" class="part" aria-labelledby="method-title">
     <h2 id="method-title">Method and Rev8 data</h2>
     <div class="two-col">
@@ -149,7 +226,7 @@
     <p class="actions"><a class="button" href="writeup/">One-page write-up</a> <a class="extra" href="writeup/WRITEUP.md">Markdown</a> <a class="extra" href="video/">Video script</a> <a class="extra" href="https://github.com/DamaKubu/sf-lidar">Code on GitHub</a></p>
     <ul class="small">
       <li><b>Lidar:</b> Ouster public sample data (CC BY-NC-SA), recorded by Ouster.</li>
-      <li><b>Outside data:</b> DataSF (PDDL): streets, speed limits, 2016 speed survey, injury crashes 2017–2025, High Injury Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials, Street Tree List, building footprints.</li>
+      <li><b>Outside data:</b> DataSF (PDDL): streets, speed limits, traffic signals, 2016 speed survey, injury crashes 2017–2025, High Injury Network 2024, curb ramps, sidewalk widths and right-of-way 2014, bike network, arterials, Street Tree List, building footprints.</li>
       <li><b>Libraries:</b> Ouster SDK and ouster-cli (SLAM), NumPy, SciPy, pandas, Open3D, Numba, Matplotlib, Pillow, imageio-ffmpeg, requests. Game: three.js r128, Google Fonts.</li>
       <li><b>Ideas:</b> design speed and "stroads", from the YouTube channel Not Just Bikes. Fitzpatrick et al., TRR 1751; Potts, Harwood &amp; Richard 2007.</li>
       <li><b>AI tools:</b> I used Claude (Anthropic) a lot: for the analysis code, the game code, the charts and drafts of the text. I chose the questions, directed the work and checked the results.</li>
