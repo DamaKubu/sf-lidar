@@ -33,7 +33,7 @@ works for everyone.
 | | Jackson St (Chinatown) | Gough St | The Embarcadero |
 |---|---|---|---|
 | Kerb to kerb (lidar) | 9.9 m | 17.0 m | 14.8 m (one side of a divided street) |
-| Room to pass outside the door zone | 24 % [13–37] (both kerbs parked) | 100 % | 100 % |
+| Room to pass outside the door zone | 17 % [9–27] (both kerbs parked) | 100 % | 100 % |
 | Recording car, median / max | 13.5 / 24 km/h | 25 / 32 km/h | 24 / 47 km/h |
 | Other cars along the street, median | 7 km/h (n = 8, queue) | 22–25 km/h (n = 7–14) | too few (n = 5) |
 | Posted limit (city data) | 20 mph | 25 mph | 25–30 mph |
@@ -52,14 +52,13 @@ streets under 10 m: 50 % have kerb ramps; 10 m and wider: 72–83 %.
 **Traffic waves:** stop and start ripples ran backward at a Gough St light at about 18 and 22 km/h (n = 2, 5;
 about 20 in Sugiyama et al. 2008); reaction about 1.5 s, gaps 1–2 s.
 
-**Parking:** parked cars take 35 % of Jackson's road; with one side cleared there is room to pass all the way (the old
-33.5 % missed parked cars).
+**Parking:** parked cars take 36 % of Jackson's road; with one side cleared there is room all the way (not 24 %: cars were miscounted).
 
 **Crossings:** 61 crosswalks measured kerb to kerb: Jackson about 9 m, Pacific Heights 13.7 m (n = 44, no signals). At the
 signal on Stockton St (13.5 m), timing for 0.914 m/s leaves the average woman over 65 (0.8 m/s) 2 s short if she starts
 at the end of WALK; Gough's bulb-outs save a slow walker 4.5 s.
 
-![SFMTA 2016 survey speeds against width, with our three drives](img/width_vs_speed.png)
+![SFMTA 2016 survey speeds against width, with the three Rev8 drives](img/width_vs_speed.png)
 
 ![Car speeds seen from the Rev8 drone over Pacific Heights](img/drone_speed_by_street.png)
 
@@ -94,7 +93,7 @@ Elsewhere on the site: DataSF street trees and building footprints.
 **Libraries:** Ouster SDK and ouster-cli (SLAM), NumPy, SciPy, pandas, Open3D, Numba, Matplotlib, Pillow, OpenCV,
 imageio-ffmpeg, requests. Game: three.js r128, Google Fonts (Bricolage Grotesque, IBM Plex Mono).
 
-**Ideas:** design speed and "stroads", from the YouTube channel Not Just Bikes. Fitzpatrick et al., TRR 1751 (lane width
+**Ideas:** the YouTube channel Not Just Bikes ("stroads"). Fitzpatrick et al., TRR 1751 (lane width
 and speed) and TCRP 112 (walking speeds); Asher et al. 2012 (walking speed over 65); Potts, Harwood & Richard 2007 (narrow urban
 lanes and crashes); Sugiyama et al. 2008 (waves).
 

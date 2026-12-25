@@ -20,7 +20,7 @@ ROSE = (255, 140, 130)
 LIGHT = {"chinatown": 3.3, "brake_lights": 3.4, "embarcadero": 4.6}
 
 
-QUEUE = (106.0, 158.0)   # recording time and place of the queue shot
+QUEUE = (106.0, 167.0)   # recording time and place of the queue shot
 
 
 def said(line, share=0.0):
@@ -229,7 +229,7 @@ def jackson_sum(t, now):
     s = SUM_AT - 10.4 + 0.2 * t
     camera = aim(place.world(s, -0.4, 4.9), place.world(s + 10.2, -0.4, 0.0), 62)
     doors = word(4, "a metre for each")
-    at = {3: word(4, "me legally") - 0.1, 1: word(4, "room for the car"), 2: word(4, "three feet"), 4: doors - 0.1, 0: doors + 0.15}
+    at = {3: word(4, "me legally") - 0.1, 1: word(4, "the car's width"), 2: word(4, "three feet"), 4: doors - 0.1, 0: doors + 0.15}
     shown = {k: ease(now, v, v + 0.45) for k, v in at.items()}
     paint, label, _, _ = sum_on_road(place, camera, SUM_AT, shown, start=-3.17)
     type_ = Type(shoot(place, camera, s - 2, s + 200, None, paint=paint))
@@ -382,10 +382,10 @@ def jackson_above(t, now):
     type_ = Type(finish(image))
     tag(type_, "Jackson Street", "308 m of Chinatown, from above" if x > 0.5 else "Chinatown · Ouster Rev8, native colour", note_size=NOTE)
     a1 = ease(now, t_fill + 0.7, t_fill + 1.2) * (1 - ease(now, t_line - 0.1, t_line + 0.3))
-    type_.text((W - 84, 78), "35 % of the road", 66, AMBER, a1, "ra")
+    type_.text((W - 84, 78), "36 % of the road", 66, AMBER, a1, "ra")
     type_.text((W - 84, 160), "is parked cars", 40, INK, a1, "ra", weight=500)
     a2 = ease(now, t_quarter - 0.2, t_quarter + 0.3) * (1 - ease(now, t_lift - 0.2, t_lift + 0.2))
-    type_.text((W - 84, 78), "24 % of the length", 66, GREEN, a2, "ra")
+    type_.text((W - 84, 78), "17 % of the length", 66, GREEN, a2, "ra")
     type_.text((W - 84, 160), "has room to pass clear of the doors", 40, INK, a2, "ra", weight=500)
     a3 = ease(now, t_lift + 0.4, t_lift + 0.9)
     a4 = ease(whole, 0.75, 1.0)
@@ -424,7 +424,7 @@ def speed_dial(type_, kmh, median, colour, x=W - 84, y=74, small=False):
 
 gough_drive = drive_shot("brake_lights", 14.8, "Gough Street", "25", CYAN)
 embarcadero_drive = drive_shot("embarcadero", 11.6, "The Embarcadero", "24", CYAN)
-jackson_drive = drive_shot("chinatown", 132.4, "Jackson Street", "13", AMBER, ahead=2.0)
+jackson_drive = drive_shot("chinatown", 132.4, "Jackson Street", "13.5", AMBER, ahead=2.0)
 
 
 # ------------------------------------------------------------------ chart: city speed survey
@@ -432,7 +432,7 @@ jackson_drive = drive_shot("chinatown", 132.4, "Jackson Street", "13", AMBER, ah
 CHART_BACK = (13, 17, 25)
 BAND_EDGES = [5, 10, 13, 16, 20, 28.5]
 BAND_WORDS = ["under 10 m", "10-13", "13-16", "16-20", "20 m and over"]
-DRIVES = [("Jackson", 9.9, 13.5, "13", "lm"), ("Embarcadero", 14.8, 24, "24", "ma"), ("Gough", 17.0, 25, "25", "lm")]
+DRIVES = [("Jackson", 9.9, 13.5, "13.5", "lm"), ("Embarcadero", 14.8, 24, "24", "ma"), ("Gough", 17.0, 25, "25", "lm")]
 
 
 @lru_cache(None)
@@ -545,7 +545,7 @@ def chart(t, now):
     type_.text((x, py(40.23) - 26), "posted limit", NOTE, INK, x_limit, "lm", mono=True, shadow=False)
     type_.text((x, py(40.23) + 18), "usually 25 mph", NOTE, INK, x_limit, "lm", mono=True, shadow=False)
     type_.text((x, py(40.23) + 62), "(40 km/h)", NOTE, INK, x_limit, "lm", mono=True, shadow=False)
-    for size, y, words in ((0, py(20) - 18, "our drives:"), (0, py(20) + 26, "lidar width,"), (0, py(20) + 70, "median speed,"), (0, py(20) + 114, "with queues")):
+    for size, y, words in ((0, py(20) - 18, "Rev8 drives:"), (0, py(20) + 26, "lidar width,"), (0, py(20) + 70, "median speed,"), (0, py(20) + 114, "with queues")):
         type_.text((x + 34, y), words, NOTE, INK, open_, "lm", mono=True, shadow=False)
     y = py(20) - 18
     type_.draw.polygon([(x + 10, y - 12), (x + 22, y), (x + 10, y + 12), (x - 2, y)], fill=(*INK, int(255 * open_)))
@@ -617,7 +617,7 @@ def tracks():
 
 
 WIDER_M = 13.0   # the study's split: 13.6-16.4 m against 11.8 m
-WIDE_TINT, STANDARD_TINT = CYAN, AMBER
+WIDE_TINT, STANDARD_TINT = CYAN, (255, 208, 64)
 
 
 @lru_cache(None)
@@ -724,7 +724,7 @@ def friction_frame(place, camera, scan, now, low, name):
     if scan > 100:
         a = on["queues"]
         type_.text((W - 84, 74), f"{place.kmh(scan):.0f} km/h", 104, VIOLET, a, "ra")
-        type_.text((W - 84, 200), "the recording car waited here 22 s", 33, INK, a, "ra", mono=True)
+        type_.text((W - 84, 200), "the recording car waited here 22 s", NOTE, INK, a, "ra", mono=True)
     return type_.done()
 
 
@@ -862,7 +862,7 @@ def sidewalk():
 def walk_beat(t):
     """Station the counter reads: open sidewalk on the first line, the pinch on the second."""
     turn = LINES[19][1] - LINES[18][1] + 0.3
-    return float(np.interp(t, (0.0, turn - 0.6, turn + 0.5), (69.5, 71.5, PINCH)))
+    return float(np.interp(t, (0.0, turn - 1.1, turn - 0.2), (69.5, 71.5, PINCH)))
 
 
 def walk_camera(place, t):
@@ -920,8 +920,9 @@ def walk(t, now):
     tag(type_, "Jackson Street sidewalk", "kerb to shopfront, people taken out", note_size=NOTE)
     width = clear[bar]
     type_.text((W - 84, 66), f"{width:.1f} m", 128, GREEN if width >= 1.8 - 1e-6 else AMBER, 1, "ra")
-    type_.text((W - 84, 214), "clear width" if width >= 1.8 - 1e-6 else "clear; the city's guideline is 1.8 m", 38, INK, 1, "ra")
-    type_.text((84, 204), "most of it stays clear: about 2.8 m", 44, INK, ease(now, said(18, 0.5), said(18, 0.5) + 0.5) * (1 - turn))
+    type_.text((W - 84, 214), "clear width" if width >= 1.8 - 1e-6 else "clear; city guide: 1.8 m clear path", 38, INK, 1, "ra")
+    type_.text((84, 204), "3 m wide; the city guide asks for 3.7 m", 44, INK, ease(now, word(18, "The city's guide"), word(18, "The city's guide") + 0.5) * (1 - turn))
+    type_.text((84, 266), "orange: under 1.8 m clear, about 4 % of Jackson", 38, AMBER, ease(t, 0.4, 0.9) * (1 - turn))
     type_.text((84, 204), "narrowest spot I found", 44, AMBER, turn)
     box = [[camera.project(place.world(PINCH + x, y, z)[None], W, H)[0][:2] for x, y in ((-0.25, 4.6), (-0.25, 4.95), (0.25, 4.95), (0.25, 4.6), (-0.25, 4.6))] for z in (0.12, 1.45)]
     for ring in box + [[a, b] for a, b in zip(*box)]:   # the cabinet's foot is hidden behind a parked car
@@ -1005,8 +1006,10 @@ def injury(t, now):
         p.road(place, 40, reach, -0.7, 0.7, RED, 0.95, step=1.5, slack=0.6)
         p.road(place, 40, reach, -4.3, 4.3, RED, 0.3, step=1.5, slack=0.4)
     type_ = Type(shoot(place, camera, -5, 330, None, paint=paint))
-    tag(type_, "High Injury Network", "SF 2024 list of its most dangerous streets")
-    type_.text((W - 84, 78), "all of this stretch", 60, INK, ease(t, 1.2, 1.8), "ra")
+    tag(type_, "High Injury Network", "the city's 2024 list of its most dangerous streets", note_size=NOTE)
+    type_.text((W - 84, 78), "Jackson: all of it", 56, INK, ease(t, 0.5, 1.0), "ra")
+    type_.text((W - 84, 152), "Gough: 77 %", 48, INK, ease(t, 0.8, 1.3), "ra")
+    type_.text((W - 84, 214), "Embarcadero: none", 48, INK, ease(t, 1.1, 1.6), "ra")
     return type_.done()
 
 
@@ -1036,7 +1039,7 @@ def closing(t, now):
     type_.text((84, 78), "Three drives, one driver", 60, INK, a)
     type_.text((86, 156), "blue line: the recording car's path", 33, INK, a, mono=True)
     type_.text((84, 214), "a pattern, not proof", 50, CYAN, ease(now, word(27, "It shows"), word(27, "It shows") + 0.5))
-    type_.text((W - 84, 88), "\"design speed\": idea from Not Just Bikes", 33, INK, ease(now, LINES[28][1], LINES[28][1] + 0.5), "ra", mono=True)
+    type_.text((W - 84, 88), "part of the idea: Not Just Bikes", 33, INK, ease(now, LINES[28][1], LINES[28][1] + 0.5), "ra", mono=True)
     return type_.done()
 
 
@@ -1044,7 +1047,7 @@ def closing(t, now):
 
 TRIO = [("brake_lights", 1.2, "Gough St", "25 km/h", "faster", RED, "100 %", "84 %", GREEN, GREEN),
         ("embarcadero", 2.7, "The Embarcadero", "24 km/h", "faster", RED, "100 %", "86 %", GREEN, GREEN),
-        ("chinatown", 131.6, "Jackson St", "13 km/h", "slower", GREEN, "24 %", "54 %", RED, RED)]
+        ("chinatown", 131.6, "Jackson St", "13.5 km/h", "slower", GREEN, "17 %", "54 %", RED, RED)]
 
 
 def trio(t, now):
