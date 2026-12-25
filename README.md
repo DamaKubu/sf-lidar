@@ -1,40 +1,74 @@
-# San Francisco from lidar
+# Every street picks who it's for
 
-One site for a set of small projects made from Ouster's public lidar sample recordings of San Francisco streets:
-a bike game, a paint toy, posters and short videos.
+San Francisco streets measured from Ouster's public Rev8 lidar recordings: room to pass a cyclist, car speeds,
+sidewalks, parking and crossings, checked against city data. With a bike game on the scanned streets. An entry for the
+[Ouster Physical AI Data Challenge](https://ouster.com/insights/events/physical-ai-data-challenge).
 
-Live: https://damakubu.github.io/sf-lidar/
+**In one line:** wide streets give a car room to pass a cyclist but bring fast cars; narrow streets keep cars slow but
+squeeze cyclists into the door zone and have fewer kerb ramps for wheelchairs. No street I measured works
+for everyone.
+
+| | |
+|---|---|
+| Project page | https://damakubu.github.io/sf-lidar/ |
+| Video (3 minutes) | In progress. It will be on the [video page](https://damakubu.github.io/sf-lidar/video/), which has the script now. |
+| One-page write-up | https://damakubu.github.io/sf-lidar/writeup/ |
+| Game, Door Zone Dash | https://damakubu.github.io/sf-lidar/game/ |
 
 ## What is here
 
 | Path | What |
 |---|---|
-| `index.html`, `style.css`, `hub.js` | the home page; it draws one card per project from `projects.json` |
-| `projects.json` | the project list: titles, one-line descriptions, images, links |
-| `game/` | **Door Zone Dash**, the bike game (its own README and CHANGELOG are inside), plays at `/sf-lidar/game/` |
-| `paint/` | **Paint your wall**, a Balmy Alley paint-and-fade toy, plays at `/sf-lidar/paint/` |
-| `img/` | card images and web-size posters; `img/full/` has the full-size posters |
+| `index.html`, `style.css`, `hub.js`, `video-embed.js` | the project page |
+| `projects.json` | the videos and the cards at the bottom of the page |
+| `writeup/` | the one-page write-up, as a web page and as Markdown |
+| `video/` | the video page and script |
+| `game/` | **Door Zone Dash**, with its own [README](game/README.md) and changelog |
+| `paint/` | **Paint your wall**, a paint-and-fade toy on a mural-free scan of Balmy Alley |
+| `tools/` | the [analysis scripts](tools/README.md): which script makes which finding, and how to run them |
+| `img/` | charts, stills, card images and posters |
 
-Plain HTML, CSS and JavaScript. No build step. To run it locally:
+## Run it
+
+**The site and game** are plain HTML, CSS and JavaScript, with no build step:
 
 ```
 python3 -m http.server 8000
 ```
 
-then open http://localhost:8000/.
+Then open http://localhost:8000/.
 
-## Adding a video
+**The analysis** starts from the recordings in Ouster Studio. The citywide part needs no lidar and is the quickest way to
+check a result:
 
-Videos are on YouTube, not in this repo. To link one, open `projects.json`, find the project and paste the link into
-its `"youtube"` field, for example `"youtube": "https://youtu.be/XXXXXXXXXXX"`. While that field is empty the card
-shows its `"status"` text ("Video coming").
+```
+pip install -r tools/requirements.txt
+cd tools
+python citywide_fetch.py
+python citywide_build.py
+python citywide_analyse.py
+```
 
-## Credits
+[tools/README.md](tools/README.md) has the rest, step by step, with links to the recordings.
 
-- Streets: Ouster public sample data (CC BY-NC-SA). Recorded by Ouster with their OS1 sensors (OS1 Max Rev8 for
-  Balmy Alley and the main game ride, OS1-128 for Pacific Heights, OS-1-256-RGB for Chinatown). Not captured for this
-  project.
-- Some pieces also use OpenStreetMap and DataSF data.
-- Balmy Alley: murals replaced with invented imagery out of respect for the artists' rights. No real mural is shown.
+**To add a video**, paste its YouTube link into the `"youtube"` field in `projects.json`. The main video is the
+`"video"` entry at the top.
 
-See `LICENSE`.
+## Data and licences
+
+- **Lidar:** Ouster public sample data, recorded by Ouster, not by me. Car drives and the drone flight: OS1 Max (Rev8),
+  native colour. The game's extra Pacific Heights levels and the street-trees section use an older OS1-128 drive. Ouster
+  shares its sample data under CC BY-NC-SA. No raw recording is in this repository.
+- **City data:** [DataSF](https://datasf.org/opendata/) (PDDL).
+- **OpenStreetMap** (ODbL), © OpenStreetMap contributors: one-way streets and lanes for the Pacific Heights levels,
+  buildings for the Balmy Alley sun model.
+- **Balmy Alley:** murals replaced with invented imagery out of respect for the artists' rights. No real mural is shown.
+- **This repository:** the code is under the MIT licence. The images and data files made from the recordings are
+  shared under CC BY-NC-SA. See [LICENSE](LICENSE).
+
+Libraries, papers and other credits are in the [write-up](writeup/WRITEUP.md).
+
+## AI use
+
+I used Claude (Anthropic) a lot: for the analysis code, the game code, the charts and drafts of the text. I chose the
+questions, directed the work and checked the results.
