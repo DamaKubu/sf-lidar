@@ -8,7 +8,7 @@ Physical AI Data Challenge. Web version: https://damakubu.github.io/sf-lidar/wri
 Who is a street built for? I measured three streets from Ouster's public Rev8 recordings and checked the pattern against
 city data. Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the
 same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and have fewer
-kerb ramps for wheelchairs. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I measured
+kerb ramps for wheelchairs. Width alone doesn't slow cars; friction seems to (parked cars, people, queues). No street I measured
 works for everyone.
 
 ## Rev8 data used
