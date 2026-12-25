@@ -1,0 +1,6 @@
+/data/
+/out/
+/assets/
+__pycache__/
+*.osf
+*.pcap
