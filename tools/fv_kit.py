@@ -1,7 +1,6 @@
 """Final video: shared kit for the shots: memory-mapped scenes, eased cameras, road paint, type."""
 import json
 from functools import lru_cache
-from pathlib import Path
 
 import cv2
 import numpy as np

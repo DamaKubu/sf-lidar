@@ -10,7 +10,8 @@ some hold values read off a map by eye for these recordings. They are not a gene
 
 | Finding on the site | Scripts, in order |
 |---|---|
-| Kerb to kerb width, car speeds, people per minute, sidewalk width | `extract_movement.py`, `street_rideability.py`, `rideability_post.py` (with `sidewalk_squeeze.py`, `legal_pass.py`) |
+| Kerb to kerb width, car speeds, people per minute | `extract_movement.py`, `street_rideability.py`, `rideability_post.py` (with `sidewalk_squeeze.py`, `legal_pass.py`) |
+| Permanent sidewalk width on Jackson (the corrected figure) | `walk_permanent.py`, `walk_permanent_air.py`, `walk_permanent_kerb.py`, `walk_permanent_width.py`, `walk_permanent_people.py` (people taken out by hand), in that order |
 | Room to pass, and what parking takes | `parking_room.py`, `parking_full.py`, `parking_finalize.py` |
 | Speed against width citywide, kerb ramps, High Injury Network | `citywide_fetch.py`, `citywide_build.py`, `citywide_analyse.py`, `citywide_charts.py` |
 | 80 cars tracked from the drone | `drone_grid.py`, `drone_detect.py`, `drone_maps.py`, `drone_track.py`, `drone_widths.py`, `drone_streets.py`, `drone_final_tables.py`, `drone_final_stills.py` |
@@ -18,7 +19,7 @@ some hold values read off a map by eye for these recordings. They are not a gene
 | Crossing lengths | car: `crossing_length.py`, `crossing_measure_lines.py`, `crossing_final_car.py`; drone: `crossing_drone.py`, `crossing_drone_measure.py`, `crossing_drone_kerb.py`, `crossing_drone_check.py`; both: `crossing_assemble.py`, `crossing_charts.py`, `crossing_still.py` |
 | The game's five Rev8 levels | `street_network.py`, `bike_game_export_rev8.py` (with `bike_game_export.py`, `bike_game_export_layers.py`, `street_corridor.py`) |
 | The game's Pacific Heights levels (older OS1-128 drive) | `street_network.py`, `bike_game_export_more.py`, `bike_game_export_layers_more.py` |
-| The video | `fv_script.py` (words and times), `fv_scene.py`, `fv_walk_scene.py`, `fv_pack.py`, `fv_flow.py`, `fv_drone.py`, `fv_render.py`, `fv_kit.py`, `fv_shots.py`, `fv_make.py`, `fv_game.mjs`, `fv_music.py`, `fv_assemble.py`, `mix_voice.py` |
+| The video | `fv_script.py` (words and times), `fv_scene.py`, `fv_walk_scene.py`, `fv_walk_floor.py`, `fv_pack.py`, `fv_flow.py`, `fv_drone.py`, `fv_render.py`, `fv_kit.py`, `fv_shots.py`, `fv_make.py`, `fv_hook_layer.mjs`, `fv_game.mjs`, `fv_game_shots.mjs`, `fv_music.py`, `fv_assemble.py`, `mix_voice.py` |
 
 Shared helpers: `settings.py` (folders), `recording.py`, `probe.py` (what is in a recording), `build_map.py`, `geo.py`,
 `street_network_report.py` (Pacific Heights figures), `drone_plot_tracks.py`, `make_music.py` (tones for the video's music).
@@ -145,4 +146,6 @@ IBM Plex Mono in `DATA_DIR/assets/fonts/`. `fv_game.mjs` needs Node and Chrome.
 - The Pacific Heights levels need a georeferenced map (`out/trees/cache/pacific_*`) made by the street-trees study. That
   script isn't here, so those levels, and the steps of `street_network.py` that use them, can't be rebuilt from this
   folder alone.
+- `sidewalk_squeeze.py` holds the first sidewalk method, which was wrong: it counted standing people as obstacles. Its kerb and
+  parking code is still used by other scripts; its sidewalk widths are not.
 - The street-trees, glass and Balmy Alley pieces are not covered here.

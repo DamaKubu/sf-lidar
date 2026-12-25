@@ -212,7 +212,7 @@ figcaption {
 <p class="sub">Room to pass, car speeds and sidewalks on three San Francisco streets, from Ouster Rev8 lidar. An entry for the Ouster Physical AI Data Challenge.</p>
 
 <h2>Question and argument</h2>
-<p>Who is a street built for? I measured three streets from Ouster's public Rev8 recordings and checked the pattern against city data. Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I measured works for everyone.</p>
+<p>Who is a street built for? I measured three streets from Ouster's public Rev8 recordings and checked the pattern against city data. Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and have fewer kerb ramps for wheelchairs. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I measured works for everyone.</p>
 
 <div class="cols">
 <div>
@@ -229,7 +229,7 @@ figcaption {
 <li>SLAM maps of each drive (Ouster SDK). Kerbs and parked cars found in the map; free width every 0.5 m.</li>
 <li>Room to pass: car 1.85 + 3 ft gap 0.91 + rider 0.79 = 3.55 m (California 3-foot law), + 1 m for doors per parked side.</li>
 <li>Moving objects: changed voxels, clusters, a tracker; the car's own motion removed with SLAM poses.</li>
-<li>Sidewalk clear width from kerb to building front, moving people removed.</li>
+<li>Sidewalk clear width on Jackson, kerb to building front; people removed, those standing still by hand.</li>
 <li>Drone: cars tracked from above and matched to streets. DataSF: street width, 2016 speed survey, injury crashes, kerb ramps, joined per street segment.</li>
 </ul>
 </div>
@@ -248,7 +248,7 @@ figcaption {
 <tr><td>Posted limit (city data)</td><td>20 mph</td><td>25 mph</td><td>25–30 mph</td></tr>
 <tr><td>City speed survey (2016)</td><td>none</td><td>43 km/h</td><td>50 km/h</td></tr>
 <tr><td>People walking, per minute</td><td>24.5</td><td>1.3</td><td>2.9</td></tr>
-<tr><td>Sidewalk under 1.8 m clear</td><td>about 30 %</td><td>27–42 % (partly measured)</td><td>not verified</td></tr>
+<tr><td>Sidewalk under 1.8 m clear</td><td>about 4 %, at most 15 % (was 30 %, wrong)</td><td>not verified</td><td>not verified</td></tr>
 <tr><td>Corners with kerb ramps (city data)</td><td>54 %</td><td>84 %</td><td>86 %</td></tr>
 <tr><td>On the High Injury Network</td><td>all of it</td><td>77 %</td><td>none</td></tr>
 </tbody>

@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 from numba import njit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sidewalk_squeeze import Trajectory
 from settings import DATA_DIR
 

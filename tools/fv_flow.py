@@ -2,7 +2,6 @@
 walk smoothly between the 5 sweeps a second. Rewrites <drive>_l_velocity.npy (the tracker's own values are kept as they are)."""
 import sys
 from multiprocessing import Pool
-from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import label

@@ -1,7 +1,6 @@
 """Final video: sorts each drive's static points along the street, bakes display colour and parked-car ids, splits the moving
 points into plain arrays every render worker can share from disk."""
 import sys
-from pathlib import Path
 
 import numpy as np
 import pandas as pd

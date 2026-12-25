@@ -21,17 +21,17 @@ SECTIONS = [  # name, start, end, lines
         "So width alone doesn't slow cars. Friction does: parked cars, people, queues. Jackson is full of them."]),
     ("walk", 92.6, 129.4, [
         "So narrow is the answer? It's quicker to cross.",
-        "Chinatown's streets are about nine metres. Up in Pacific Heights it's about fourteen.",
-        "But look at the sidewalk on Jackson. About a third of it is under 1.8 metres clear, the city's guideline.",
-        "In places it drops under 91 centimetres, the minimum for a wheelchair.",
-        "The city's list of kerb ramps tells the same story.",
+        "Jackson is about nine metres to cross. Up in Pacific Heights it's about fourteen.",
+        "But look at the sidewalk on Jackson. It's about three metres, like Gough's, with far more people on it.",
+        "At its tightest, shop goods leave 1.1 metres.",
+        "And a wheelchair needs kerb ramps. The city keeps a list.",
         "On streets under 10 metres wide, half the corners have a ramp. On wider streets, 72 to 83 percent.",
         "And all of this stretch of Jackson is on the city's High Injury Network."]),
     ("pick", 130.0, 156.2, [
         "So every street picks who it's for.",
         "The wide streets give cars room to pass me, and they give cars speed.",
-        "The narrow street keeps cars slow, but pushes me into the door zone and leaves wheelchair users without room.",
-        "No street I scanned works for everyone.",
+        "The narrow street keeps cars slow, but pushes me into the door zone and leaves wheelchair users short of kerb ramps.",
+        "No street I measured works for everyone.",
         "This is three drives and one driver. It shows a pattern, not proof.",
         "The idea of design speed comes from Not Just Bikes."]),
     ("play", 156.8, 172.6, [

@@ -10,6 +10,7 @@ import pandas as pd
 from scipy.ndimage import map_coordinates, median_filter, uniform_filter
 from scipy.spatial import cKDTree
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bike_game_export_rev8 as rev8
 from sidewalk_squeeze import STEP, Trajectory
 from settings import DATA_DIR

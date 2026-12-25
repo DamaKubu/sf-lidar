@@ -1,6 +1,5 @@
 """Final video: generated music and light sound effects, built from make_music.py's own tones -> out/final_video/music.wav"""
 import json
-from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile

@@ -20,6 +20,7 @@ CAPTION_CHARS = 78
 LINK_WORDS = {"on", "and", "to", "the", "in", "but", "that", "where"}
 FIRST_GOOD = 2   # the browser can hand over an empty first picture
 MUSIC_LUFS = -18
+DISSOLVES = {"jackson", "end"}   # shots that dissolve in; the rest cut cleanly, so two titles are never printed over each other
 
 
 def pieces():
@@ -99,7 +100,7 @@ def main():
             open_.append(Clip(folder, *spans.pop(0)))
         image = open_[0].frame(k)
         if len(open_) > 1:
-            x = ease(now, open_[1].a - FADE_S / 2, open_[1].a + FADE_S / 2)
+            x = ease(now, open_[1].a - FADE_S / 2, open_[1].a + FADE_S / 2) if open_[1].name in DISSOLVES else float(now >= open_[1].a)
             image = cv2.addWeighted(image, 1 - x, open_[1].frame(k), x, 0)
             if k + 1 >= round((open_[1].a + FADE_S / 2) * FPS):
                 open_.pop(0).reader.kill()

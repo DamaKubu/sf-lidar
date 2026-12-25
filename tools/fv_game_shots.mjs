@@ -24,61 +24,59 @@ const KIT = `
     const next = objs.filter((o) => !o.dead && o.lane === P.lane && o.kind !== "person" && o.s > P.s && o.h > P.y + 0.15 && !(o.kind === "door" && !o.open && !o.cracked)).sort((a, b) => a.s - b.s)[0];
     if (next && next.s - P.s < v * 0.3) { input.jump = 1; }
   };
+  window.pace = (kmh) => { Object.defineProperty(P, "v", { get: () => kmh / 3.6, set: () => {}, configurable: true }); };
+  window.car = (ahead, kmh) => { const v = kmh / 3.6; passers.push({ s: P.s + ahead, v, v0: v, mesh: addCarMesh(), honked: true }); };
+  window.fine = () => { look.x = null; dot.size = 0.1; dot.low = 1.6; dot.high = 26; };
   window.passer = (behind, faster) => { const v = P.v + faster; passers.push({ s: P.s - behind, v, v0: v, mesh: addCarMesh(), honked: true }); };
 `;
 const enter = (level) => `start("level", ["rev8", ${level}]); ${KIT} bare();`;
 
 export const SHOTS = {
-  hook: {
-    seconds: 12.6, css: HIDE, setup: enter(3),
-    rate: `(t) => 0.62 - 0.27 * E(t, 1.2, 2.0) + 0.27 * E(t, 3.6, 4.8)`,
-    begin: `() => {
-      bare(); setLaneNow(0); P.s = 14; runT = 0;
-      const hinges = segs.flatMap((q) => q.hinges).filter((h) => Math.abs(h.x - 0.85 - laneX(0, h.s)) < 1.3).sort((a, b) => a.s - b.s);
-      window.h1 = hinges.find((h) => h.s > 52); window.h2 = hinges.find((h) => h.s > h1.s + 34);
-      P.s = h1.s - 15; setLaneNow(0);
-      place("door", 0, h1.s, h1); objs[objs.length - 1].rider = null;
-      if (h2) { place("door", 0, h2.s, h2); }
-      coins = []; passer(26, 5); look.x = null;
-    }`,
-    each: `(t) => {
-      const E0 = window.E;
-      if (!__shot.a && h1.s - P.s < 9) { __shot.a = true; moveLane(1); }
-      if (!__shot.b && P.s - h1.s > 7) { __shot.b = true; moveLane(-1); }
-      if (h2 && !__shot.c && h2.s - P.s < 6) { __shot.c = true; moveLane(1); }
-      if (h2 && !__shot.d && P.s - h2.s > 8) { __shot.d = true; moveLane(-1); }
-      if (!__shot.e && t > 6.0) { __shot.e = true; passer(16, 5); }
-      look.back = 5.2 + 0.4 * E0(t, 3, 6) + 4.5 * E0(t, 8.0, 12.4);
-      look.up = 1.75 + 0.5 * E0(t, 3, 6) + 5.2 * E0(t, 8.0, 12.4);
-      look.side = -1.9 + 1.9 * E0(t, 3.4, 6.4); look.aim = -0.3 + 0.3 * E0(t, 3.4, 6.4);
-      look.lift = 1.0; look.ahead = 12 + 10 * E0(t, 8, 12.4);
-      coins = coins.filter((c) => (scene.remove(c.mesh), false));
-    }`,
-  },
+  // the hook is now drawn by fv_shots.py on the Rev8 scan. Road-level takes: the rider at an easy pace, cars at speeds inside the
+  // range measured on that street (median to 85th percentile, km/h: Embarcadero 24-42, Gough 25-29, Jackson 13-22)
   play_fog: {
-    seconds: 3.2, css: HIDE, setup: enter(1), rate: `() => 0.85`,
-    begin: `() => { bare(); P.s = 20; setLaneNow(0); stage("roofs"); P.s += 13; setLaneNow(0); nextPasser = 1e9; nextPat = 1e9; look.x = null; }`,
-    each: `(t) => { if (!__shot.a && t > 0.1) { __shot.a = true; moveLane(1); } auto(); look.up = 2.5; look.back = 6.0; look.side = -1.4; look.aim = 0.5; look.fov = 64; }`,
+    seconds: 3.2, css: HIDE, setup: enter(1),
+    begin: `() => { bare(); P.s = 34; setLaneNow(0); pace(14); car(-7, 27); car(26, 25); car(52, 26); fine(); }`,
+    each: `(t) => { look.up = 1.9; look.back = 5.0; look.side = -0.9; look.aim = 0.2; }`,
   },
   play_bay: {
-    seconds: 3.2, css: HIDE, setup: enter(0), rate: `() => 0.85`,
-    begin: `() => { bare(); P.s = 40; stage("doors"); P.s += 9; nextPasser = 1e9; nextPat = 1e9; passer(20, 5); look.x = null; }`,
-    each: `(t) => { auto(); look.up = 2.0; look.back = 5.4; look.side = 0.9; look.aim = -0.2; }`,
+    seconds: 3.2, css: HIDE, setup: enter(0),
+    begin: `() => { bare(); P.s = 60; setLaneNow(0); pace(15); car(-8, 33); car(20, 26); car(46, 28); fine(); }`,
+    each: `(t) => { look.up = 1.9; look.back = 5.0; look.side = -0.9; look.aim = 0.2; }`,
   },
   play_night: {
-    seconds: 3.2, css: HIDE, setup: enter(4), rate: `() => 0.8`,
-    begin: `() => { bare(); P.s = 26; stage("doors"); P.s += 10; nextPasser = 1e9; nextPat = 1e9; passer(14, 5); passer(34, 6); look.x = null; }`,
-    each: `(t) => { auto(); look.up = 1.9; look.back = 5.0; look.side = -0.8; look.aim = 0.3; }`,
+    seconds: 3.2, css: HIDE, setup: enter(3),
+    begin: `() => { bare(); P.s = 66; setLaneNow(0); pace(10); car(-6.5, 21); car(22, 14); car(40, 14); fine(); }`,
+    each: `(t) => { look.up = 1.85; look.back = 4.8; look.side = -0.7; look.aim = 0.1; }`,
   },
   ride: {
-    seconds: 3.4, css: HIDE, setup: enter(3), rate: `() => 0.7`,
-    begin: `() => { bare(); P.s = 60; setLaneNow(0); passer(12, 5); look.x = null; for (let k = 0; k < 10; k++) { addCoin(0, P.s + 8 + k * 2.6, 0.9); } }`,
-    each: `(t) => { look.back = 5.0 + 3.0 * E(t, 0, 3.6); look.up = 1.8 + 2.4 * E(t, 0, 3.6); }`,
+    seconds: 3.4, css: HIDE, setup: enter(3),
+    begin: `() => { bare(); P.s = 92; setLaneNow(0); pace(14); car(-9, 21); car(30, 14); fine(); for (let k = 0; k < 10; k++) { addCoin(0, P.s + 8 + k * 2.6, 0.9); } }`,
+    each: `(t) => { look.back = 5.0 + 2.6 * E(t, 0, 3.6); look.up = 1.8 + 1.8 * E(t, 0, 3.6); look.side = -0.6; }`,
   },
   finale: {
     seconds: 7.0, css: HIDE + "#finale{display:none!important}", setup: enter(4) + ` startFinale();`, ready: `segs.length > 4 && segs.every((q) => q.d.dots)`,
-    rate: `() => 1.25`,
-    begin: `() => { const own = finaleCaption; finaleCaption = () => ""; finale.t = 9.3; }`,
-    each: `(t) => { dot.size = 0.17; updateDotScale(); }`,
+    // the finale's own dots and pass-class band, seen straight down, one named row per street
+    begin: `() => {
+      finaleCaption = () => ""; finale.t = 16.4;
+      const rows = [[0, 0], [1, 2], [3, 4]].map(([a, b]) => [segs[a].S, segs[b].S + segs[b].len]);
+      const left = 100, scale = 1720 / Math.max(...rows.map(([a, b]) => b - a)), high = 122, tops = [252, 434, 616], up = 100, ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 300);
+      const own = renderer.render.bind(renderer);
+      renderer.render = (what, cam) => {
+        renderer.setScissorTest(false); renderer.setViewport(0, 0, 1920, 1080); renderer.setClearColor(0x080b12, 1); renderer.clear();
+        const back = what.background; what.background = null; renderer.autoClear = false; renderer.setScissorTest(true);
+        DOT_SHARED.uScale.value = up * scale; DOT_SHARED.uSize.value = 0.24; DOT_SHARED.uMinPx.value = 1.6; DOT_SHARED.uMaxPx.value = 6; DOT_SHARED.uClear.value = 0;
+        rows.forEach(([a, b], k) => {
+          const mid = (a + b) / 2, wide = (b - a) * scale; let x = 0; for (let j = 0; j <= 20; j++) { x += laneX(1, a + (b - a) * j / 20) / 21; }
+          ortho.left = -(b - a) / 2; ortho.right = (b - a) / 2; ortho.top = high / 2 / scale; ortho.bottom = -ortho.top; ortho.updateProjectionMatrix();
+          ortho.position.set(x - (k === 0 ? 3 : 0.5), up, -mid); ortho.up.set(-1, 0, 0); ortho.lookAt(ortho.position.x, 0, -mid); ortho.updateMatrixWorld();
+          const y = 1080 - tops[k] - high, shown = wide * E(__shot.t, -0.45 + 0.45 * k, 0.4 + 0.45 * k);
+          if (shown < 1) { return; }
+          renderer.setViewport(left, y, wide, high); renderer.setScissor(left, y, shown, high); own(what, ortho);
+        });
+        what.background = back; renderer.autoClear = true; renderer.setScissorTest(false);
+      };
+    }`,
+    each: `(t) => { finale.t = 16.4; for (const m of finale.group.children) { m.material.uniforms.uGlow.value = 0.6; } }`,
   },
 };

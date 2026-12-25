@@ -12,7 +12,7 @@
 <header class="top" id="argument">
   <p class="eyebrow">San Francisco from lidar · Ouster Physical AI Data Challenge entry</p>
   <h1>Every street picks who it's for</h1>
-  <p class="lead">Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. Width alone doesn't slow cars; friction does: parked cars, people, queues. No street I measured works for everyone.</p>
+  <p class="lead">Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and have fewer kerb ramps for wheelchairs. Width alone doesn't slow cars; friction does: parked cars, people, queues. No street I measured works for everyone.</p>
   <p class="toc"><a href="#video">Video</a> · <a href="#game">Game</a> · <a href="#findings">Findings</a> · <a href="#waves">Traffic waves</a> · <a href="#parking">Parking</a> · <a href="#crossings">Crossings</a> · <a href="#method">Method</a> · <a href="#limits">Limits</a> · <a href="#credits">Write-up and credits</a> · <a href="#trees">Street trees</a> · <a href="#more">More</a></p>
 </header>
 
@@ -54,7 +54,7 @@
           <tr><td>Posted limit (city data)</td><td>20 mph</td><td>25 mph</td><td>25–30 mph</td></tr>
           <tr><td>City speed survey (2016)</td><td>none</td><td>43 km/h</td><td>50 km/h</td></tr>
           <tr><td>People walking, per minute</td><td>24.5</td><td>1.3</td><td>2.9</td></tr>
-          <tr><td>Sidewalk under 1.8 m clear</td><td>about 30 %</td><td>27–42 % (partly measured)</td><td>not verified</td></tr>
+          <tr><td>Sidewalk clear width, median</td><td>2.8 m; under 1.8 m on about 4 % (at most 15 %)</td><td>not measured reliably</td><td>not measured reliably</td></tr>
           <tr><td>Corners with kerb ramps (city data)</td><td>54 %</td><td>84 %</td><td>86 %</td></tr>
           <tr><td>On the High Injury Network</td><td>all of it</td><td>77 %</td><td>none</td></tr>
         </tbody>
@@ -76,8 +76,10 @@
     </div>
 
     <h3>Then the sidewalk</h3>
-    <p>Narrow looks like the answer for speed. But on Jackson about 30 % of the sidewalk is under 1.8 m clear, the city's guideline, and in places under 0.91 m, the ADA minimum for a wheelchair. I couldn't count kerb ramps reliably from the lidar, so I used the city's inventory of 48,044 corners: on streets under 10 m wide, 50 % of corners have a ramp; on wider streets, 72–83 %. Jackson's corners: 54 %.</p>
-    <p class="punch">So every street picks who it's for. The wide ones are for fast cars. The narrow one is slow, but it isn't built for bikes or wheelchairs either.</p>
+    <p>Narrow looks like the answer for speed. But Jackson's sidewalks are about 3 m from kerb to building (10 ft in the city's records). The city's street guide asks for at least 12 ft, 3.7 m, on a shopping street like this. Gough has 10 ft too, but Jackson had far more people on it: 24.5 walking per minute against 1.3. About 2.8 m of Jackson's sidewalk is clear. Where it pinches, it is shop goods, bins and signs. The tightest spot I found is 1.1 m, between a street cabinet and a shop's goods.</p>
+    <p><b>Correction, 25 December 2026:</b> this page used to say that about a third of Jackson's sidewalk was under 1.8 m clear, and in places under 0.91 m. That was wrong. The first method counted people standing there as obstacles, put the kerb too far in and rounded widths down. Measured again without people, about 4 % is under 1.8 m (at most 15 %, without the hand clean-up and with unseen ground counted as blocked), and I found no spot under 0.91 m. The Gough figure used the same method, so I removed it.</p>
+    <p>I couldn't count kerb ramps reliably from the lidar, so I used the city's inventory of 48,044 corners: on streets under 10 m wide, 50 % of corners have a ramp; on wider streets, 72–83 %. Jackson's corners: 54 %.</p>
+    <p class="punch">So every street picks who it's for. The wide ones are for fast cars. The narrow one is slow, but it squeezes bikes, and nearly half its corners have no ramp for a wheelchair.</p>
   </section>
 
   <section id="waves" class="part" aria-labelledby="waves-title">
@@ -203,7 +205,7 @@
         <ul>
           <li>SLAM maps of each drive (Ouster SDK). Kerbs and parked cars found in the map; free width every 0.5 m.</li>
           <li>Moving objects: changed voxels, clusters, a tracker; the car's own motion removed with SLAM poses.</li>
-          <li>Sidewalk clear width from kerb to building front, moving people removed.</li>
+          <li>Sidewalk clear width on Jackson, from kerb to building front. Only things that stayed put across many sweeps count; people who stood still were taken out by hand. Low things hidden behind parked cars can be missed.</li>
           <li>Drone: cars tracked from above and matched to streets.</li>
           <li>DataSF: street width, 2016 speed survey, injury crashes, kerb ramps, joined per street segment.</li>
         </ul>

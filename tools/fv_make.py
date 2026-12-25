@@ -3,7 +3,6 @@ import subprocess
 import sys
 import time
 from multiprocessing import Pool
-from pathlib import Path
 
 import cv2
 import imageio_ffmpeg
@@ -32,7 +31,7 @@ def draw(job):
 def frames(name):
     import fv_shots
     _, a, b, _ = next(s for s in fv_shots.spans() if s[0] == name)
-    first, last = round((a - FADE_S / 2) * FPS), round((b + FADE_S / 2) * FPS)
+    first, last = max(round((a - FADE_S / 2) * FPS), 0), round((b + FADE_S / 2) * FPS)
     return [(name, k / FPS) for k in range(first, last)]
 
 

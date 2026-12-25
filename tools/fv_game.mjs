@@ -9,6 +9,8 @@ import { SHOTS } from "./fv_game_shots.mjs";
 const [gameDir, outDir, scratch, shotName, option] = process.argv.slice(2);
 const FPS = 30;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png" };
+const DOT_LINE = "uMinPx, uMaxPx) * glow;";   // for filming only: road dots drawn larger than the rest, so the road has no holes
+const ROAD_DOTS = " if (position.y < 0.12) { gl_PointSize = clamp(uSize * uSizeK * 1.6 * uScale / max(0.1, -mvPosition.z), uMinPx, uMaxPx * 2.6) * glow; }";
 const PROFILE = join(scratch, `chrome-${shotName}-${process.pid}`);
 const CLOCK = `(() => {
   const nativeNow = performance.now.bind(performance), nativeRaf = requestAnimationFrame.bind(window), nativeSet = setTimeout.bind(window), nativeClear = clearTimeout.bind(window);
@@ -32,7 +34,8 @@ const CLOCK = `(() => {
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.)+/, "");
   try {
-    const body = await readFile(join(gameDir, path === "/" ? "index.html" : path));
+    let body = await readFile(join(gameDir, path === "/" ? "index.html" : path));
+    if (path.endsWith("render.js")) { body = body.toString().replace(DOT_LINE, DOT_LINE + ROAD_DOTS); }
     res.writeHead(200, { "Content-Type": TYPES[extname(path)] || "application/octet-stream" }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });

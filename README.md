@@ -5,7 +5,7 @@ sidewalks, parking and crossings, checked against city data. With a bike game on
 [Ouster Physical AI Data Challenge](https://ouster.com/insights/events/physical-ai-data-challenge).
 
 **In one line:** wide streets give a car room to pass a cyclist but bring fast cars; narrow streets keep cars slow but
-squeeze cyclists into the door zone and leave wheelchair users short of room and kerb ramps. No street I measured works
+squeeze cyclists into the door zone and have fewer kerb ramps for wheelchairs. No street I measured works
 for everyone.
 
 | | |
