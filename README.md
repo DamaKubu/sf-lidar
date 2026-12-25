@@ -63,8 +63,8 @@ python citywide_analyse.py
 - **OpenStreetMap** (ODbL), © OpenStreetMap contributors: one-way streets and lanes for the Pacific Heights levels,
   buildings for the Balmy Alley sun model.
 - **Balmy Alley:** murals replaced with invented imagery out of respect for the artists' rights. No real mural is shown.
-- **This repository:** the images and data files made from the recordings are shared under CC BY-NC-SA. No licence is
-  granted for the code at this time. See [LICENSE](LICENSE).
+- **This repository:** the code is under the MIT licence. The images and data files made from the recordings are
+  shared under CC BY-NC-SA. See [LICENSE](LICENSE).
 
 Libraries, papers and other credits are in the [write-up](writeup/WRITEUP.md).
 
