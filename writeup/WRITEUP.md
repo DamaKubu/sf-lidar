@@ -7,8 +7,8 @@ Rev8 challenge. Web version: https://damakubu.github.io/sf-lidar/writeup/
 
 Who is a street built for? I measured three streets from Ouster's public Rev8 recordings and checked the pattern against
 city data. Wide streets give a car room to pass a cyclist, and they get fast cars, though the posted limit is usually the
-same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and leave wheelchair users short of
-room and kerb ramps. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I scanned
+same 25 mph. Narrow streets keep cars slow, but squeeze cyclists into the door zone and have fewer
+kerb ramps for wheelchairs. Width alone doesn't slow cars; friction does (parked cars, people, queues). No street I scanned
 works for everyone.
 
 ## Rev8 data used
@@ -24,7 +24,7 @@ works for everyone.
 - SLAM maps of each drive (Ouster SDK). Kerbs and parked cars found in the map; free width every 0.5 m.
 - Room to pass: 4.55 m = car 1.85 + 3 ft gap 0.91 + rider 0.79 + door 1.0 (California 3-foot law).
 - Moving objects: changed voxels, clusters, a tracker; the car's own motion removed with SLAM poses.
-- Sidewalk clear width from kerb to building front, moving people removed.
+- Sidewalk clear width on Jackson, kerb to building front; people removed, those standing still by hand.
 - Drone: cars tracked from above and matched to streets. DataSF: street width, 2016 speed survey, injury crashes, kerb
   ramps, joined per street segment.
 
@@ -38,7 +38,7 @@ works for everyone.
 | Other cars along the street, median | 7 km/h (n = 8, queue) | 22–25 km/h (n = 7–14) | too few (n = 5) |
 | City speed survey (2016) | none | 43 km/h | 50 km/h |
 | People walking, per minute | 24.5 | 1.3 | 2.9 |
-| Sidewalk under 1.8 m clear | about 30 % | 27–42 % (partly measured) | not verified |
+| Sidewalk under 1.8 m clear | about 4 %, at most 15 % (was 30 %, wrong) | not verified | not verified |
 | Corners with kerb ramps (city data) | 54 % | 84 % | 86 % |
 | On the High Injury Network | all of it | 77 % | none |
 
